@@ -1,0 +1,12 @@
+---
+title: KaelOS
+description: Archivo raíz del Playbook. Ejecuta cada módulo en orden.
+privilege: TrustedInstaller
+actions:
+  - !task: {path: 'tasks\1-preparar.yml'}
+  - !task: {path: 'tasks\2-bloatware.yml'}
+  - !task: {path: 'tasks\3-edge.yml'}
+  - !task: {path: 'tasks\4-kaelos.yml'}
+  - !task: {path: 'tasks\5-aplicaciones.yml'}
+  - !task: {path: 'tasks\6-optimizaciones.yml'}
+  - !task: {path: 'tasks\7-finalizar.yml'}

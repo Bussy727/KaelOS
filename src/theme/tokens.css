@@ -1,0 +1,68 @@
+/*
+ * KaelOS - tokens de diseño.
+ * Cristal oscuro sobre el fondo elegido (desenfocado de antemano, sin filtros en vivo) y el
+ * acento del tema en botones, pestaña activa, controles elegidos y borde de la ventana.
+ * El tema activo va en <html data-theme="...">.
+ * Contraste (AA, 4,5:1) comprobado para todo color de texto sobre --base, el cristal y una
+ * tarjeta activa, con el fondo más claro posible (MAX_LIGHT en scripts/generate_gallery.py);
+ * el acento como texto usa su variante clara (accent-soft) y, bajo texto blanco, --accent-fill.
+ */
+
+:root {
+  color-scheme: dark;
+
+  /* Superficies */
+  --base: #0b0a12;
+  --solid: #17152a; /* menús, diálogos y globos: opaco */
+  --panel: rgb(16 14 28 / 0.55); /* cristal */
+  --sheen: linear-gradient(165deg, rgb(255 255 255 / 0.07), rgb(255 255 255 / 0.015) 45%, rgb(255 255 255 / 0.04)); /* brillo de la tarjeta */
+  --glass-edge: inset 0 1px 0 rgb(255 255 255 / 0.13), 0 14px 32px -18px rgb(0 0 0 / 0.7); /* filo claro arriba y sombra (fija) */
+  --raised: rgb(255 255 255 / 0.055); /* recuadro dentro del cristal */
+  --line: rgb(255 255 255 / 0.1);
+  --line-strong: rgb(255 255 255 / 0.19);
+
+  /* Texto (ink-3 es el más tenue que sigue siendo AA) */
+  --ink: #eceef4;
+  --ink-2: #c6ccd8;
+  --ink-3: #adb4c2;
+  --ink-4: #6a6f80; /* solo decoración y deshabilitado, nunca texto informativo */
+
+  /* Estado: fijos en todos los temas */
+  --ok: #34d36f; /* activo / Seguro */
+  --data: #38bdf8; /* telemetría / Moderado */
+  --danger: #f87171; /* alertas / Avanzado / limpieza */
+  --warn: #f59e0b; /* avisos que no son de riesgo */
+
+  /* Acento */
+  --accent: #8b5cf6;
+  --accent-2: #8b5cf6;
+  --accent-fill: #6d28d9;
+}
+
+/* Kael Tactical (de serie): morado */
+:root[data-theme="tactical"] {
+  --accent: #8b5cf6;
+  --accent-2: #8b5cf6;
+  --accent-fill: #6d28d9;
+}
+
+/* Cyber Violet: violeta más frío */
+:root[data-theme="violet"] {
+  --accent: #a78bfa;
+  --accent-2: #a78bfa;
+  --accent-fill: #7048c9;
+}
+
+/* Crimson Overdrive: coral (el peligro sigue distinguiéndose por icono, texto y franjas) */
+:root[data-theme="crimson"] {
+  --accent: #f97066;
+  --accent-2: #f97066;
+  --accent-fill: #bf3a30;
+}
+
+/* Arctic Telemetry: azul */
+:root[data-theme="arctic"] {
+  --accent: #60a5fa;
+  --accent-2: #60a5fa;
+  --accent-fill: #2563c4;
+}

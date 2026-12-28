@@ -1,0 +1,11 @@
+---
+title: Aplicaciones
+description: Instala las aplicaciones de KaelOS para el usuario actual y deja Vivaldi como navegador.
+actions:
+  - !writeStatus: {status: 'Instalando aplicaciones (puede tardar)'}
+  - !powerShell:
+    command: '& .\Scripts\Install-Apps.ps1'
+    exeDir: true
+    wait: true
+    runas: currentUserElevated
+    weight: 150

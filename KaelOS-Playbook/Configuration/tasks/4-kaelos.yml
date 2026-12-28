@@ -1,0 +1,10 @@
+---
+title: KaelOS
+description: Instala KaelOS Manager, la carpeta C:\KaelOS_Tools y la marca de KaelOS.
+actions:
+  - !writeStatus: {status: 'Instalando KaelOS Manager'}
+  - !powerShell:
+    command: '& .\Scripts\Install-KaelOS.ps1'
+    exeDir: true
+    wait: true
+    weight: 20

@@ -1,0 +1,74 @@
+# Cada subida y cada pull request pasan la verificación y `cargo audit`.
+# Una etiqueta `vX.Y.Z` crea además un borrador de release con el `.apbx` y `SHA256SUMS`; lo publica una persona.
+name: CI
+on:
+  push:
+    branches: [master]
+    tags: ['v*']
+  pull_request:
+
+permissions:
+  contents: read
+
+env:
+  # Fija: una versión nueva de Rust trae avisos nuevos de clippy y rompería la CI sin cambios nuestros.
+  RUSTUP_TOOLCHAIN: 1.100.1
+
+# Las acciones van por commit y no por etiqueta: una etiqueta se puede mover a otro código.
+jobs:
+  verify:
+    runs-on: windows-2025
+    timeout-minutes: 60
+    defaults:
+      run:
+        shell: powershell
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 26
+          cache: npm
+      - run: rustup toolchain install $env:RUSTUP_TOOLCHAIN --profile minimal --component clippy
+      - run: npm ci
+      - run: .\scripts\verify.ps1
+
+  audit:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - run: rustup toolchain install $RUSTUP_TOOLCHAIN --profile minimal
+      - run: cargo install cargo-audit --version 0.23.0 --locked
+      - run: cargo audit --file src-tauri/Cargo.lock
+      - run: cargo audit --file crates/kael_shell/Cargo.lock
+
+  release:
+    if: startsWith(github.ref, 'refs/tags/v')
+    needs: [verify, audit]
+    runs-on: windows-2025
+    timeout-minutes: 60
+    permissions:
+      contents: write
+    defaults:
+      run:
+        shell: powershell
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      # Sin caché: lo que se publica no parte de nada que haya dejado otra ejecución.
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 26
+          package-manager-cache: false
+      - run: rustup toolchain install $env:RUSTUP_TOOLCHAIN --profile minimal
+      - run: npm ci
+      - run: .\KaelOS-Playbook\build-playbook.ps1
+      # Si la etiqueta no coincide con la versión de playbook.conf, el archivo no existe y falla aquí.
+      - run: gh release create $env:GITHUB_REF_NAME --draft --verify-tag --title "KaelOS $env:GITHUB_REF_NAME" --notes "Cambios en CHANGELOG.md." "KaelOS-Playbook\dist\KaelOS-$($env:GITHUB_REF_NAME.Substring(1)).apbx" KaelOS-Playbook\dist\SHA256SUMS
+        env:
+          GH_TOKEN: ${{ github.token }}

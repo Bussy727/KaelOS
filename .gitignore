@@ -1,0 +1,24 @@
+# Dependencias y compilaciones
+node_modules/
+dist/
+target/
+*.log
+
+# Editores y herramientas locales
+.vscode/
+.idea/
+.claude/
+CLAUDE.md
+graphify-out/
+
+# Nunca en el repositorio
+.env
+.env.*
+*.db
+*.db-wal
+*.db-shm
+
+# Lo que genera build-playbook.ps1
+KaelOS-Playbook/Executables/*.exe
+KaelOS-Playbook/Executables/Tools/
+KaelOS-Playbook/Executables/Branding/

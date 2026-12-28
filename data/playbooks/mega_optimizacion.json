@@ -1,0 +1,376 @@
+{
+  "formatVersion": 1,
+  "id": "kael.mega.optimizacion",
+  "name": "Mega Optimización (KaelOS Extreme)",
+  "description": "Rendimiento, latencia, telemetría al mínimo, menú clásico y fuera las aplicaciones de serie que sobran. El perfil principal de KaelOS.",
+  "author": "KaelOS",
+  "version": "1.0.0",
+  "actions": [
+    { "type": "tweak", "id": "ui.start.clean" },
+    { "type": "tweak", "id": "ui.wallpaper.kaelos_4k" },
+    {
+      "type": "theme",
+      "apps": "dark",
+      "system": "dark"
+    },
+    {
+      "type": "wallpaper",
+      "bundled": "kaelos"
+    },
+    {
+      "type": "tweak",
+      "id": "system.gamemode.enable"
+    },
+    {
+      "type": "tweak",
+      "id": "gpu.scheduling.hags"
+    },
+    {
+      "type": "tweak",
+      "id": "system.mmcss.responsiveness"
+    },
+    {
+      "type": "tweak",
+      "id": "system.gamedvr.disable_capture"
+    },
+    {
+      "type": "tweak",
+      "id": "system.ui.menu_delay"
+    },
+    {
+      "type": "tweak",
+      "id": "input.mouse.acceleration"
+    },
+    {
+      "type": "tweak",
+      "id": "gpu.msi.display"
+    },
+    {
+      "type": "tweak",
+      "id": "gpu.msi.usb"
+    },
+    {
+      "type": "tweak",
+      "id": "power.plan.kael_competitive"
+    },
+    {
+      "type": "tweak",
+      "id": "power.throttling.disable"
+    },
+    {
+      "type": "tweak",
+      "id": "power.boot.fast_startup"
+    },
+    {
+      "type": "tweak",
+      "id": "storage.trim.ensure"
+    },
+    {
+      "type": "tweak",
+      "id": "network.throttling.disable"
+    },
+    {
+      "type": "tweak",
+      "id": "network.delivery_optimization.peering"
+    },
+    {
+      "type": "tweak",
+      "id": "privacy.telemetry.diagtrack"
+    },
+    {
+      "type": "tweak",
+      "id": "privacy.advertising_id.disable"
+    },
+    {
+      "type": "tweak",
+      "id": "privacy.content_delivery.suggestions"
+    },
+    {
+      "type": "tweak",
+      "id": "privacy.search.web_suggestions"
+    },
+    {
+      "type": "tweak",
+      "id": "system.gamedvr.disable_gamebar"
+    },
+    {
+      "type": "tweak",
+      "id": "input.accessibility.hotkeys"
+    },
+    {
+      "type": "tweak",
+      "id": "system.apps.background_policy"
+    },
+    {
+      "type": "tweak",
+      "id": "system.browsers.background_off"
+    },
+    {
+      "type": "tweak",
+      "id": "privacy.telemetry.policy"
+    },
+    {
+      "type": "tweak",
+      "id": "privacy.search.cloud_and_cdp"
+    },
+    {
+      "type": "tweak",
+      "id": "services.diagnostics.disable"
+    },
+    {
+      "type": "tweak",
+      "id": "system.shutdown.app_timeouts"
+    },
+    {
+      "type": "tweak",
+      "id": "power.cpu.core_parking"
+    },
+    {
+      "type": "tweak",
+      "id": "gpu.nvidia.max_performance"
+    },
+    {
+      "type": "tweak",
+      "id": "gpu.amd.disable_ulps"
+    },
+    {
+      "type": "tweak",
+      "id": "storage.ntfs.last_access"
+    },
+    {
+      "type": "tweak",
+      "id": "input.sticky_keys.shortcut"
+    },
+    {
+      "type": "tweak",
+      "id": "privacy.location.disable"
+    },
+    {
+      "type": "tweak",
+      "id": "input.keyboard.repeat"
+    },
+    {
+      "type": "tweak",
+      "id": "ui.context_menu.classic"
+    },
+    {
+      "type": "tweak",
+      "id": "ui.explorer.basics"
+    },
+    {
+      "type": "tweak",
+      "id": "ui.taskbar.minimal"
+    },
+    {
+      "type": "tweak",
+      "id": "ui.visual_effects.lean"
+    },
+    {
+      "type": "tweak",
+      "id": "privacy.windows.ai_and_feeds"
+    },
+    {
+      "type": "tweak",
+      "id": "privacy.bloat.reinstall_block"
+    },
+    {
+      "type": "tweak",
+      "id": "power.hibernation.disable"
+    },
+    {
+      "type": "tweak",
+      "id": "services.legacy.disable"
+    },
+    { "type": "tweak", "id": "services.error_reporting.disable" },
+    { "type": "tweak", "id": "ui.explorer.clean_home" },
+    { "type": "tweak", "id": "privacy.search.bing_off" },
+    { "type": "tweak", "id": "ui.accent.kael_violet" },
+    { "type": "tweak", "id": "ui.shell.kael_shell" },
+    { "type": "tweak", "id": "ui.shell.dock" },
+    {
+      "type": "registry",
+      "hive": "HKLM",
+      "path": "SOFTWARE\\Policies\\Microsoft\\Windows\\CloudContent",
+      "value": "DisableWindowsConsumerFeatures",
+      "data": {
+        "dword": 1
+      }
+    },
+    {
+      "type": "registry",
+      "hive": "HKLM",
+      "path": "SYSTEM\\CurrentControlSet\\Control\\BitLocker",
+      "value": "PreventDeviceEncryption",
+      "data": {
+        "dword": 1
+      }
+    },
+    {
+      "type": "registry",
+      "hive": "HKLM",
+      "path": "SOFTWARE\\Microsoft\\Windows\\CurrentVersion\\ReserveManager",
+      "value": "ShippedWithReserves",
+      "data": {
+        "dword": 0
+      }
+    },
+    {
+      "type": "registry",
+      "hive": "HKLM",
+      "path": "SOFTWARE\\Microsoft\\Windows\\CurrentVersion\\ReserveManager",
+      "value": "PassedPolicy",
+      "data": {
+        "dword": 0
+      }
+    },
+    {
+      "type": "registry",
+      "hive": "HKCU",
+      "path": "Software\\Microsoft\\Windows\\CurrentVersion\\ContentDeliveryManager",
+      "value": "ContentDeliveryAllowed",
+      "data": {
+        "dword": 0
+      }
+    },
+    {
+      "type": "registry",
+      "hive": "HKCU",
+      "path": "Software\\Microsoft\\Windows\\CurrentVersion\\ContentDeliveryManager",
+      "value": "OemPreInstalledAppsEnabled",
+      "data": {
+        "dword": 0
+      }
+    },
+    {
+      "type": "registry",
+      "hive": "HKCU",
+      "path": "Software\\Microsoft\\Windows\\CurrentVersion\\ContentDeliveryManager",
+      "value": "PreInstalledAppsEnabled",
+      "data": {
+        "dword": 0
+      }
+    },
+    {
+      "type": "registry",
+      "hive": "HKCU",
+      "path": "Software\\Microsoft\\Windows\\CurrentVersion\\Explorer\\Advanced",
+      "value": "Start_TrackDocs",
+      "data": {
+        "dword": 0
+      }
+    },
+    {
+      "type": "registry",
+      "hive": "HKCU",
+      "path": "Software\\Microsoft\\Windows\\CurrentVersion\\Explorer\\Advanced",
+      "value": "Start_TrackProgs",
+      "data": {
+        "dword": 0
+      }
+    },
+    {
+      "type": "remove_app",
+      "package": "Microsoft.549981C3F5F10"
+    },
+    {
+      "type": "remove_app",
+      "package": "Microsoft.Copilot"
+    },
+    {
+      "type": "remove_app",
+      "package": "MicrosoftWindows.Client.WebExperience"
+    },
+    {
+      "type": "remove_app",
+      "package": "Microsoft.BingNews"
+    },
+    {
+      "type": "remove_app",
+      "package": "Microsoft.MicrosoftSolitaireCollection"
+    },
+    {
+      "type": "remove_app",
+      "package": "Microsoft.GetHelp"
+    },
+    {
+      "type": "remove_app",
+      "package": "Microsoft.Getstarted"
+    },
+    {
+      "type": "remove_app",
+      "package": "Microsoft.WindowsFeedbackHub"
+    },
+    {
+      "type": "remove_app",
+      "package": "Microsoft.MicrosoftOfficeHub"
+    },
+    {
+      "type": "remove_app",
+      "package": "Clipchamp.Clipchamp"
+    },
+    {
+      "type": "remove_app",
+      "package": "MSTeams"
+    },
+    {
+      "type": "remove_app",
+      "package": "MicrosoftTeams"
+    },
+    {
+      "type": "remove_app",
+      "package": "Microsoft.Todos"
+    },
+    {
+      "type": "remove_app",
+      "package": "Microsoft.OutlookForWindows"
+    },
+    {
+      "type": "remove_app",
+      "package": "microsoft.windowscommunicationsapps"
+    },
+    {
+      "type": "remove_app",
+      "package": "Microsoft.MicrosoftStickyNotes"
+    },
+    {
+      "type": "remove_app",
+      "package": "Microsoft.BingWeather"
+    },
+    {
+      "type": "remove_app",
+      "package": "Microsoft.WindowsSoundRecorder"
+    },
+    {
+      "type": "remove_app",
+      "package": "Microsoft.WindowsCamera"
+    },
+    {
+      "type": "remove_app",
+      "package": "Microsoft.WindowsMaps"
+    },
+    {
+      "type": "remove_app",
+      "package": "Microsoft.ZuneMusic"
+    },
+    {
+      "type": "remove_app",
+      "package": "Microsoft.ZuneVideo"
+    },
+    {
+      "type": "remove_app",
+      "package": "Microsoft.People"
+    },
+    {
+      "type": "remove_app",
+      "package": "Microsoft.PowerAutomateDesktop"
+    },
+    {
+      "type": "remove_app",
+      "package": "Microsoft.XboxApp"
+    },
+    {
+      "type": "remove_app",
+      "package": "Microsoft.OneDriveSync"
+    }
+  ]
+}

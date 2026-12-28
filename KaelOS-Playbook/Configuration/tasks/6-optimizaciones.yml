@@ -1,0 +1,19 @@
+---
+title: Optimizaciones
+description: >-
+  Aplica el perfil de KaelOS con KaelOS Manager (--firstboot): cada ajuste pasa por
+  backups.db y se puede revertir desde la app o desde C:\KaelOS_Tools. Después, lo que
+  Windows solo permite fuera de la app (almacenamiento reservado y tareas de telemetría).
+actions:
+  - !writeStatus: {status: 'Aplicando las optimizaciones de KaelOS'}
+  - !powerShell:
+    command: '& .\Scripts\Apply-Tweaks.ps1'
+    exeDir: true
+    wait: true
+    runas: currentUserElevated
+    weight: 60
+  - !powerShell:
+    command: '& .\Scripts\System-Extras.ps1'
+    exeDir: true
+    wait: true
+    weight: 20

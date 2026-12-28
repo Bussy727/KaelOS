@@ -1,0 +1,10 @@
+---
+title: Microsoft Edge
+description: Desinstala Edge y sus accesos. WebView2 y su actualizador se conservan (KaelOS Manager y muchas apps lo necesitan).
+actions:
+  - !writeStatus: {status: 'Quitando Microsoft Edge'}
+  - !powerShell:
+    command: '& .\Scripts\Remove-Edge.ps1'
+    exeDir: true
+    wait: true
+    weight: 30

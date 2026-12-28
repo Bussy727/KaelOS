@@ -1,0 +1,25 @@
+﻿KaelOS Tools
+=============
+
+Cada carpeta agrupa los ajustes de KaelOS por categoría, igual que la pantalla
+«Optimizaciones» de KaelOS Manager. Clic derecho en un script > «Ejecutar con
+PowerShell» y elige Aplicar, Revertir o Ver estado.
+
+- Los scripts no escriben nada por su cuenta: llaman a KaelOS Manager, que guarda el
+  valor original antes de cambiar nada. Lo que hagas aquí se ve (y se deshace) también
+  desde la app, en «Copias de seguridad».
+- Cierra KaelOS Manager (también de la bandeja) antes de usarlos.
+- Los ajustes «Avanzado» no están aquí: solo se cambian desde la app, con doble confirmación.
+- Elegir_Apps_Predeterminadas: mira qué formatos no abren aún con las apps de KaelOS y abre
+  Configuración en la página de cada una. Los cambios los confirmas tú.
+- Mantenimiento: restaurar todo, Inicio y barra de tareas, almacenamiento reservado, tareas de
+  telemetría y reinstalar Edge, Recortes o la Grabadora de voz.
+- Solo un administrador puede modificar esta carpeta: los scripts se ejecutan elevados.
+
+Lo que ningún script deshace
+----------------------------
+- Las apps que quita KaelOS (también OneDrive) no vuelven solas: se reinstalan desde Microsoft
+  Store o con winget.
+- Fondos de serie de Windows: el original queda al lado, como img0.jpg.kael-orig
+  (C:\Windows\Web\Wallpaper\Windows) e img100.jpg.kael-orig (C:\Windows\Web\Screen).
+- Windows no reinstala Teams por su cuenta; tú puedes instalarlo cuando quieras.

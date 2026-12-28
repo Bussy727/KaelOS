@@ -1,0 +1,13 @@
+---
+title: Preparar
+description: Punto de restauración y cierre de lo que se va a quitar.
+actions:
+  - !writeStatus: {status: 'Creando un punto de restauración'}
+  - !powerShell:
+    command: '& .\Scripts\New-RestorePoint.ps1'
+    exeDir: true
+    wait: true
+    weight: 10
+  - !taskKill: {name: 'msedge'}
+  - !taskKill: {name: 'OneDrive'}
+  - !taskKill: {name: 'Teams'}

@@ -1,0 +1,13 @@
+---
+title: Finalizar
+description: >-
+  Deja Inicio, la barra de tareas y el escritorio solo con las apps de KaelOS. Sin reiniciar el
+  Explorador (sin shell queda la pantalla en negro): lo aplica el reinicio final.
+actions:
+  - !writeStatus: {status: 'Ordenando Inicio, la barra de tareas y el escritorio'}
+  - !powerShell:
+    command: '& .\Scripts\Set-Layout.ps1'
+    exeDir: true
+    wait: true
+    runas: currentUserElevated
+    weight: 10

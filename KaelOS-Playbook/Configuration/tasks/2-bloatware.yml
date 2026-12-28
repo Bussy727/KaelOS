@@ -1,0 +1,10 @@
+---
+title: Bloatware
+description: Quita las apps de serie para todos los usuarios y bloquea que vuelvan.
+actions:
+  - !writeStatus: {status: 'Quitando el bloatware'}
+  - !powerShell:
+    command: '& .\Scripts\Remove-Bloat.ps1'
+    exeDir: true
+    wait: true
+    weight: 60

@@ -1,0 +1,2925 @@
+[
+  {
+    "id": "system.gamemode.enable",
+    "name": "Activar el Modo de juego de Windows",
+    "category": "system",
+    "risk": "safe",
+    "anticheat_safe": true,
+    "anticheat_notes": "Función de Windows. No toca servicios, drivers ni procesos de juego.",
+    "requires": {
+      "gpu_vendor": null,
+      "hybrid_cpu": null,
+      "multi_l3": null,
+      "asymmetric_x3d": null,
+      "min_windows_build": null,
+      "desktop": null,
+      "admin": false
+    },
+    "needs_reboot": false,
+    "targets": [
+      {
+        "kind": "registry",
+        "hive": "HKCU",
+        "path": "Software\\Microsoft\\GameBar",
+        "value": "AutoGameModeEnabled",
+        "type": "REG_DWORD",
+        "data": 1
+      }
+    ],
+    "description": "Permite que Windows priorice el juego en primer plano.",
+    "expected_impact": "Menos interrupciones de tareas en segundo plano mientras juegas.",
+    "warnings": [],
+    "booster": true,
+    "rust_handler": "core::tweaks::registry::GAME_MODE",
+    "tests": [
+      "core::tweaks::catalog::tests::roundtrip_system_gamemode_enable"
+    ],
+    "added_in": "0.1.0"
+  },
+  {
+    "id": "gpu.scheduling.hags",
+    "name": "Programación de GPU acelerada por hardware (HAGS)",
+    "category": "gpu",
+    "risk": "moderate",
+    "anticheat_safe": true,
+    "anticheat_notes": "Ajuste gráfico de Windows, compatible con anti-cheats.",
+    "requires": {
+      "gpu_vendor": null,
+      "hybrid_cpu": null,
+      "multi_l3": null,
+      "asymmetric_x3d": null,
+      "min_windows_build": 19041,
+      "desktop": null,
+      "admin": true
+    },
+    "needs_reboot": true,
+    "targets": [
+      {
+        "kind": "registry",
+        "hive": "HKLM",
+        "path": "SYSTEM\\CurrentControlSet\\Control\\GraphicsDrivers",
+        "value": "HwSchMode",
+        "type": "REG_DWORD",
+        "data": 2
+      }
+    ],
+    "description": "La propia GPU gestiona su cola de trabajo en lugar del procesador.",
+    "expected_impact": "Puede reducir algo la latencia y la carga de CPU; requisito para la generación de fotogramas en varios juegos.",
+    "warnings": [
+      "Con algunos controladores puede provocar tirones; si ocurre, restáuralo."
+    ],
+    "booster": false,
+    "rust_handler": "core::tweaks::gpu_msi::HAGS",
+    "tests": [
+      "core::tweaks::catalog::tests::roundtrip_gpu_scheduling_hags"
+    ],
+    "added_in": "0.1.0"
+  },
+  {
+    "id": "system.mmcss.games_priority",
+    "name": "Prioridad multimedia para juegos (MMCSS)",
+    "category": "system",
+    "risk": "safe",
+    "anticheat_safe": true,
+    "anticheat_notes": "Configura el programador multimedia de Windows; no abre ni modifica procesos de juego.",
+    "requires": {
+      "gpu_vendor": null,
+      "hybrid_cpu": null,
+      "multi_l3": null,
+      "asymmetric_x3d": null,
+      "min_windows_build": null,
+      "desktop": null,
+      "admin": true
+    },
+    "needs_reboot": true,
+    "targets": [
+      {
+        "kind": "registry",
+        "hive": "HKLM",
+        "path": "SOFTWARE\\Microsoft\\Windows NT\\CurrentVersion\\Multimedia\\SystemProfile\\Tasks\\Games",
+        "value": "Scheduling Category",
+        "type": "REG_SZ",
+        "data": "High"
+      }
+    ],
+    "description": "Sube la categoría de la tarea «Games» del programador de clases multimedia.",
+    "expected_impact": "Solo influye en juegos que se registran en MMCSS (pocos). Sin mejora medida.",
+    "warnings": [],
+    "booster": false,
+    "rust_handler": "core::tweaks::registry::MMCSS_GAMES",
+    "tests": [
+      "core::tweaks::catalog::tests::roundtrip_system_mmcss_games_priority"
+    ],
+    "added_in": "0.1.0"
+  },
+  {
+    "id": "system.mmcss.responsiveness",
+    "name": "Reducir la CPU reservada para segundo plano",
+    "category": "system",
+    "risk": "safe",
+    "anticheat_safe": true,
+    "anticheat_notes": "Ajuste del programador multimedia; compatible.",
+    "requires": {
+      "gpu_vendor": null,
+      "hybrid_cpu": null,
+      "multi_l3": null,
+      "asymmetric_x3d": null,
+      "min_windows_build": null,
+      "desktop": null,
+      "admin": true
+    },
+    "needs_reboot": true,
+    "targets": [
+      {
+        "kind": "registry",
+        "hive": "HKLM",
+        "path": "SOFTWARE\\Microsoft\\Windows NT\\CurrentVersion\\Multimedia\\SystemProfile",
+        "value": "SystemResponsiveness",
+        "type": "REG_DWORD",
+        "data": 10
+      }
+    ],
+    "description": "Baja del 20 % al 10 % la CPU que MMCSS reserva para tareas de baja prioridad.",
+    "expected_impact": "Algo más de CPU disponible para audio y juegos registrados en MMCSS.",
+    "warnings": [],
+    "booster": true,
+    "rust_handler": "core::tweaks::registry::SYSTEM_RESPONSIVENESS",
+    "tests": [
+      "core::tweaks::catalog::tests::roundtrip_system_mmcss_responsiveness"
+    ],
+    "added_in": "0.1.0"
+  },
+  {
+    "id": "system.gamedvr.disable_capture",
+    "name": "Desactivar la grabación en segundo plano",
+    "category": "system",
+    "risk": "safe",
+    "anticheat_safe": true,
+    "anticheat_notes": "Preferencia de Xbox Game Bar; compatible.",
+    "requires": {
+      "gpu_vendor": null,
+      "hybrid_cpu": null,
+      "multi_l3": null,
+      "asymmetric_x3d": null,
+      "min_windows_build": null,
+      "desktop": null,
+      "admin": false
+    },
+    "needs_reboot": false,
+    "targets": [
+      {
+        "kind": "registry",
+        "hive": "HKCU",
+        "path": "Software\\Microsoft\\Windows\\CurrentVersion\\GameDVR",
+        "value": "HistoricalCaptureEnabled",
+        "type": "REG_DWORD",
+        "data": 0
+      }
+    ],
+    "description": "Xbox Game Bar deja de grabar continuamente los últimos minutos de juego.",
+    "expected_impact": "Libera codificador de vídeo, memoria y escritura en disco.",
+    "warnings": [
+      "Dejarás de poder guardar «lo que acaba de pasar» desde Game Bar."
+    ],
+    "booster": true,
+    "rust_handler": "core::tweaks::registry::GAME_CAPTURE",
+    "tests": [
+      "core::tweaks::catalog::tests::roundtrip_system_gamedvr_disable_capture"
+    ],
+    "added_in": "0.1.0"
+  },
+  {
+    "id": "system.ui.menu_delay",
+    "name": "Menús sin retardo",
+    "category": "system",
+    "risk": "safe",
+    "anticheat_safe": true,
+    "anticheat_notes": "Preferencia de escritorio del usuario.",
+    "requires": {
+      "gpu_vendor": null,
+      "hybrid_cpu": null,
+      "multi_l3": null,
+      "asymmetric_x3d": null,
+      "min_windows_build": null,
+      "desktop": null,
+      "admin": false
+    },
+    "needs_reboot": true,
+    "targets": [
+      {
+        "kind": "registry",
+        "hive": "HKCU",
+        "path": "Control Panel\\Desktop",
+        "value": "MenuShowDelay",
+        "type": "REG_SZ",
+        "data": "50"
+      }
+    ],
+    "description": "Reduce el tiempo que Windows espera antes de abrir un submenú. Si ya es menor, no se cambia.",
+    "expected_impact": "El escritorio se siente más inmediato. No afecta al rendimiento en juegos.",
+    "warnings": [
+      "Se nota al cerrar sesión o reiniciar."
+    ],
+    "booster": true,
+    "rust_handler": "core::tweaks::registry::MENU_DELAY",
+    "tests": [
+      "core::tweaks::catalog::tests::roundtrip_system_ui_menu_delay"
+    ],
+    "added_in": "0.1.0"
+  },
+  {
+    "id": "system.shutdown.app_timeouts",
+    "name": "Acortar los tiempos de cierre",
+    "category": "system",
+    "risk": "moderate",
+    "anticheat_safe": true,
+    "anticheat_notes": "No modifica servicios; solo cuánto espera Windows al apagar.",
+    "requires": {
+      "gpu_vendor": null,
+      "hybrid_cpu": null,
+      "multi_l3": null,
+      "asymmetric_x3d": null,
+      "min_windows_build": null,
+      "desktop": null,
+      "admin": true
+    },
+    "needs_reboot": true,
+    "targets": [
+      {
+        "kind": "registry",
+        "hive": "HKCU",
+        "path": "Control Panel\\Desktop",
+        "value": "WaitToKillAppTimeout",
+        "type": "REG_SZ",
+        "data": "5000"
+      },
+      {
+        "kind": "registry",
+        "hive": "HKCU",
+        "path": "Control Panel\\Desktop",
+        "value": "HungAppTimeout",
+        "type": "REG_SZ",
+        "data": "3000"
+      },
+      {
+        "kind": "registry",
+        "hive": "HKLM",
+        "path": "SYSTEM\\CurrentControlSet\\Control",
+        "value": "WaitToKillServiceTimeout",
+        "type": "REG_SZ",
+        "data": "4000"
+      }
+    ],
+    "description": "Reduce la espera antes de cerrar aplicaciones y servicios que no responden. Los valores ya más cortos no se cambian.",
+    "expected_impact": "Apagado y reinicio más rápidos cuando algo se queda colgado.",
+    "warnings": [
+      "Una aplicación o servicio lento tendrá menos tiempo para guardar sus datos al apagar."
+    ],
+    "booster": false,
+    "rust_handler": "core::tweaks::registry::SHUTDOWN_TIMEOUTS",
+    "tests": [
+      "core::tweaks::catalog::tests::roundtrip_system_shutdown_app_timeouts"
+    ],
+    "added_in": "0.1.0"
+  },
+  {
+    "id": "privacy.telemetry.diagtrack",
+    "name": "Desactivar la telemetría de diagnóstico (DiagTrack)",
+    "category": "privacy",
+    "risk": "moderate",
+    "anticheat_safe": true,
+    "anticheat_notes": "Servicio de telemetría de Microsoft; ningún anti-cheat depende de él.",
+    "requires": {
+      "gpu_vendor": null,
+      "hybrid_cpu": null,
+      "multi_l3": null,
+      "asymmetric_x3d": null,
+      "min_windows_build": null,
+      "desktop": null,
+      "admin": true
+    },
+    "needs_reboot": false,
+    "targets": [
+      {
+        "kind": "service",
+        "name": "DiagTrack",
+        "start": "disabled"
+      }
+    ],
+    "description": "Deshabilita y detiene «Experiencias del usuario y telemetría asociadas».",
+    "expected_impact": "Menos actividad de red y disco en segundo plano.",
+    "warnings": [
+      "Windows Insider y el Centro de opiniones dejan de funcionar.",
+      "Algunos juegos de Xbox / Game Pass pueden dejar de registrar logros."
+    ],
+    "booster": false,
+    "rust_handler": "core::tweaks::services::DIAGTRACK",
+    "tests": [
+      "core::tweaks::catalog::tests::roundtrip_privacy_telemetry_diagtrack"
+    ],
+    "added_in": "0.1.0"
+  },
+  {
+    "id": "power.plan.kael_competitive",
+    "name": "Plan Kael Ultimate Performance",
+    "category": "power",
+    "risk": "moderate",
+    "anticheat_safe": true,
+    "anticheat_notes": "Plan de energía propio creado con la API de Windows.",
+    "requires": {
+      "gpu_vendor": null,
+      "hybrid_cpu": null,
+      "multi_l3": null,
+      "asymmetric_x3d": false,
+      "min_windows_build": null,
+      "desktop": null,
+      "admin": true
+    },
+    "needs_reboot": false,
+    "targets": [
+      {
+        "kind": "power_scheme",
+        "name": "Kael Ultimate Performance",
+        "base": "Máximo rendimiento (Equilibrado en portátil)"
+      }
+    ],
+    "description": "Crea una copia de Máximo rendimiento con core parking al 100 %, sin suspensión selectiva USB ni ahorro de enlace PCIe y, en sobremesa, con el NVMe esperando hasta 60 s antes de bajar de estado de energía, y la activa. Tus planes no se modifican; al restaurar vuelve el anterior y la copia se borra.",
+    "expected_impact": "Frecuencias y latencia más estables bajo carga.",
+    "warnings": [
+      "Más consumo y temperatura. En portátil parte de Equilibrado y solo cambia los valores con cargador."
+    ],
+    "booster": false,
+    "rust_handler": "core::tweaks::power::KAEL_COMPETITIVE",
+    "tests": [
+      "core::tweaks::catalog::tests::roundtrip_power_plan_kael_competitive"
+    ],
+    "added_in": "0.1.0"
+  },
+  {
+    "id": "power.cpu.core_parking",
+    "name": "Core parking al 100 % en el plan activo",
+    "category": "power",
+    "risk": "moderate",
+    "anticheat_safe": true,
+    "anticheat_notes": "Ajuste de energía; no fuerza afinidad sobre ningún proceso.",
+    "requires": {
+      "gpu_vendor": null,
+      "hybrid_cpu": null,
+      "multi_l3": null,
+      "asymmetric_x3d": false,
+      "min_windows_build": null,
+      "desktop": null,
+      "admin": true
+    },
+    "needs_reboot": false,
+    "targets": [
+      {
+        "kind": "power_setting",
+        "subgroup": "SUB_PROCESSOR",
+        "setting": "CPMINCORES",
+        "ac": 100
+      },
+      {
+        "kind": "power_setting",
+        "subgroup": "SUB_PROCESSOR",
+        "setting": "CPMINCORES1",
+        "ac": 100,
+        "only": "CPU híbrida"
+      }
+    ],
+    "description": "Impide que Windows aparque núcleos del procesador mientras está enchufado. Solo modifica planes propios que ya tengan este ajuste escrito, nunca los integrados; el plan Kael Ultimate Performance ya lo incluye.",
+    "expected_impact": "Menos latencia al despertar núcleos en juegos con carga variable.",
+    "warnings": [
+      "Algo más de consumo en reposo."
+    ],
+    "booster": false,
+    "rust_handler": "core::tweaks::power::CORE_PARKING",
+    "tests": [
+      "core::tweaks::catalog::tests::roundtrip_power_cpu_core_parking"
+    ],
+    "added_in": "0.1.0"
+  },
+  {
+    "id": "network.throttling.disable",
+    "name": "Quitar la limitación de red multimedia",
+    "category": "network",
+    "risk": "safe",
+    "anticheat_safe": true,
+    "anticheat_notes": "Parámetro del programador multimedia; no instala filtros de red.",
+    "requires": {
+      "gpu_vendor": null,
+      "hybrid_cpu": null,
+      "multi_l3": null,
+      "asymmetric_x3d": null,
+      "min_windows_build": null,
+      "desktop": null,
+      "admin": true
+    },
+    "needs_reboot": true,
+    "targets": [
+      {
+        "kind": "registry",
+        "hive": "HKLM",
+        "path": "SOFTWARE\\Microsoft\\Windows NT\\CurrentVersion\\Multimedia\\SystemProfile",
+        "value": "NetworkThrottlingIndex",
+        "type": "REG_DWORD",
+        "data": 4294967295
+      }
+    ],
+    "description": "Desactiva el tope de paquetes por milisegundo que Windows aplica mientras se reproduce multimedia.",
+    "expected_impact": "Evita que el audio o el vídeo limiten el tráfico de red del juego.",
+    "warnings": [],
+    "booster": true,
+    "rust_handler": "core::tweaks::network::THROTTLING",
+    "tests": [
+      "core::tweaks::catalog::tests::roundtrip_network_throttling_disable"
+    ],
+    "added_in": "0.1.0"
+  },
+  {
+    "id": "network.tcp.nagle",
+    "name": "Desactivar el algoritmo de Nagle",
+    "category": "network",
+    "risk": "moderate",
+    "anticheat_safe": true,
+    "anticheat_notes": "Parámetros TCP por interfaz; sin drivers ni filtros.",
+    "requires": {
+      "gpu_vendor": null,
+      "hybrid_cpu": null,
+      "multi_l3": null,
+      "asymmetric_x3d": null,
+      "min_windows_build": null,
+      "desktop": null,
+      "admin": true
+    },
+    "needs_reboot": true,
+    "targets": [
+      {
+        "kind": "registry",
+        "hive": "HKLM",
+        "path": "SYSTEM\\CurrentControlSet\\Services\\Tcpip\\Parameters\\Interfaces\\{interfaz}",
+        "value": "TcpAckFrequency",
+        "type": "REG_DWORD",
+        "data": 1,
+        "dynamic": "adaptadores físicos conectados"
+      },
+      {
+        "kind": "registry",
+        "hive": "HKLM",
+        "path": "SYSTEM\\CurrentControlSet\\Services\\Tcpip\\Parameters\\Interfaces\\{interfaz}",
+        "value": "TCPNoDelay",
+        "type": "REG_DWORD",
+        "data": 1,
+        "dynamic": "adaptadores físicos conectados"
+      }
+    ],
+    "description": "Envía los paquetes TCP pequeños y sus confirmaciones sin agruparlos.",
+    "expected_impact": "Menor latencia en juegos que usan TCP. La mayoría de juegos competitivos usan UDP y no cambian.",
+    "warnings": [
+      "Genera más paquetes; en conexiones saturadas puede reducir la velocidad de descarga."
+    ],
+    "booster": false,
+    "rust_handler": "core::tweaks::network::NAGLE",
+    "tests": [
+      "core::tweaks::catalog::tests::roundtrip_network_tcp_nagle"
+    ],
+    "added_in": "0.1.0"
+  },
+  {
+    "id": "network.dns.automatic",
+    "name": "DNS automático",
+    "category": "network",
+    "risk": "safe",
+    "anticheat_safe": true,
+    "anticheat_notes": "Cambia el resolutor del adaptador; no toca hosts, VPN ni firewall.",
+    "requires": {
+      "gpu_vendor": null,
+      "hybrid_cpu": null,
+      "multi_l3": null,
+      "asymmetric_x3d": null,
+      "min_windows_build": 19041,
+      "desktop": null,
+      "admin": true
+    },
+    "needs_reboot": false,
+    "targets": [
+      {
+        "kind": "dns",
+        "ipv4": [],
+        "ipv6": [],
+        "dynamic": "adaptadores físicos conectados"
+      }
+    ],
+    "description": "Usa los servidores que entrega tu router o proveedor.",
+    "expected_impact": "Vuelve a la resolución de nombres por defecto de tu red.",
+    "warnings": [],
+    "booster": false,
+    "rust_handler": "core::tweaks::network::DNS_AUTOMATIC",
+    "tests": [
+      "core::tweaks::catalog::tests::roundtrip_network_dns_automatic"
+    ],
+    "added_in": "0.1.0"
+  },
+  {
+    "id": "network.dns.cloudflare",
+    "name": "DNS de Cloudflare (1.1.1.1)",
+    "category": "network",
+    "risk": "safe",
+    "anticheat_safe": true,
+    "anticheat_notes": "Cambia el resolutor del adaptador; no toca hosts, VPN ni firewall.",
+    "requires": {
+      "gpu_vendor": null,
+      "hybrid_cpu": null,
+      "multi_l3": null,
+      "asymmetric_x3d": null,
+      "min_windows_build": 19041,
+      "desktop": null,
+      "admin": true
+    },
+    "needs_reboot": false,
+    "targets": [
+      {
+        "kind": "dns",
+        "ipv4": [
+          "1.1.1.1",
+          "1.0.0.1"
+        ],
+        "ipv6": [
+          "2606:4700:4700::1111",
+          "2606:4700:4700::1001"
+        ],
+        "dynamic": "adaptadores físicos conectados"
+      }
+    ],
+    "description": "Resuelve nombres con los servidores públicos de Cloudflare, en IPv4 e IPv6.",
+    "expected_impact": "Puede acelerar la resolución de nombres. No reduce el ping dentro de una partida.",
+    "warnings": [
+      "Tus consultas DNS pasan a un tercero. En redes de empresa pueden dejar de resolverse nombres internos."
+    ],
+    "booster": false,
+    "rust_handler": "core::tweaks::network::DNS_CLOUDFLARE",
+    "tests": [
+      "core::tweaks::catalog::tests::roundtrip_network_dns_cloudflare"
+    ],
+    "added_in": "0.1.0"
+  },
+  {
+    "id": "network.dns.google",
+    "name": "DNS de Google (8.8.8.8)",
+    "category": "network",
+    "risk": "safe",
+    "anticheat_safe": true,
+    "anticheat_notes": "Cambia el resolutor del adaptador; no toca hosts, VPN ni firewall.",
+    "requires": {
+      "gpu_vendor": null,
+      "hybrid_cpu": null,
+      "multi_l3": null,
+      "asymmetric_x3d": null,
+      "min_windows_build": 19041,
+      "desktop": null,
+      "admin": true
+    },
+    "needs_reboot": false,
+    "targets": [
+      {
+        "kind": "dns",
+        "ipv4": [
+          "8.8.8.8",
+          "8.8.4.4"
+        ],
+        "ipv6": [
+          "2001:4860:4860::8888",
+          "2001:4860:4860::8844"
+        ],
+        "dynamic": "adaptadores físicos conectados"
+      }
+    ],
+    "description": "Resuelve nombres con los servidores públicos de Google, en IPv4 e IPv6.",
+    "expected_impact": "Puede acelerar la resolución de nombres. No reduce el ping dentro de una partida.",
+    "warnings": [
+      "Tus consultas DNS pasan a un tercero. En redes de empresa pueden dejar de resolverse nombres internos."
+    ],
+    "booster": false,
+    "rust_handler": "core::tweaks::network::DNS_GOOGLE",
+    "tests": [
+      "core::tweaks::catalog::tests::roundtrip_network_dns_google"
+    ],
+    "added_in": "0.1.0"
+  },
+  {
+    "id": "gpu.msi.display",
+    "name": "Modo MSI en la tarjeta gráfica",
+    "category": "gpu",
+    "risk": "moderate",
+    "anticheat_safe": true,
+    "anticheat_notes": "Configuración de interrupciones del dispositivo; no carga drivers.",
+    "requires": {
+      "gpu_vendor": null,
+      "hybrid_cpu": null,
+      "multi_l3": null,
+      "asymmetric_x3d": null,
+      "min_windows_build": null,
+      "desktop": null,
+      "admin": true
+    },
+    "needs_reboot": true,
+    "targets": [
+      {
+        "kind": "registry",
+        "hive": "HKLM",
+        "path": "SYSTEM\\CurrentControlSet\\Enum\\{dispositivo}\\Device Parameters\\Interrupt Management\\MessageSignaledInterruptProperties",
+        "value": "MSISupported",
+        "type": "REG_DWORD",
+        "data": 1,
+        "dynamic": "GPU PCI que declaran MSI"
+      }
+    ],
+    "description": "La GPU avisa al procesador con interrupciones por mensaje en lugar de líneas compartidas. Solo en dispositivos que declaran soportarlo.",
+    "expected_impact": "Puede reducir la latencia DPC. Muchas GPU modernas ya lo usan.",
+    "warnings": [
+      "Si tras reiniciar no hay imagen, arranca en Modo seguro y ejecuta kael_optimizer.exe --restore-all."
+    ],
+    "booster": false,
+    "rust_handler": "core::tweaks::gpu_msi::MSI_DISPLAY",
+    "tests": [
+      "core::tweaks::catalog::tests::roundtrip_gpu_msi_display"
+    ],
+    "added_in": "0.1.0"
+  },
+  {
+    "id": "gpu.msi.usb",
+    "name": "Modo MSI en los controladores USB",
+    "category": "gpu",
+    "risk": "moderate",
+    "anticheat_safe": true,
+    "anticheat_notes": "Configuración de interrupciones del dispositivo; no carga drivers.",
+    "requires": {
+      "gpu_vendor": null,
+      "hybrid_cpu": null,
+      "multi_l3": null,
+      "asymmetric_x3d": null,
+      "min_windows_build": null,
+      "desktop": null,
+      "admin": true
+    },
+    "needs_reboot": true,
+    "targets": [
+      {
+        "kind": "registry",
+        "hive": "HKLM",
+        "path": "SYSTEM\\CurrentControlSet\\Enum\\{dispositivo}\\Device Parameters\\Interrupt Management\\MessageSignaledInterruptProperties",
+        "value": "MSISupported",
+        "type": "REG_DWORD",
+        "data": 1,
+        "dynamic": "controladores USB PCI que declaran MSI"
+      }
+    ],
+    "description": "Interrupciones por mensaje en los controladores USB que declaran soportarlas.",
+    "expected_impact": "Puede reducir la latencia DPC de ratón y teclado.",
+    "warnings": [
+      "Si tras reiniciar el USB no responde, arranca en Modo seguro y ejecuta kael_optimizer.exe --restore-all."
+    ],
+    "booster": false,
+    "rust_handler": "core::tweaks::gpu_msi::MSI_USB",
+    "tests": [
+      "core::tweaks::catalog::tests::roundtrip_gpu_msi_usb"
+    ],
+    "added_in": "0.1.0"
+  },
+  {
+    "id": "gpu.nvidia.max_performance",
+    "name": "NVIDIA: preferir máximo rendimiento (PowerMizer)",
+    "category": "gpu",
+    "risk": "moderate",
+    "anticheat_safe": true,
+    "anticheat_notes": "Valores del controlador gráfico en el Registro; compatible.",
+    "requires": {
+      "gpu_vendor": "nvidia",
+      "hybrid_cpu": null,
+      "multi_l3": null,
+      "asymmetric_x3d": null,
+      "min_windows_build": null,
+      "desktop": true,
+      "admin": true
+    },
+    "needs_reboot": true,
+    "targets": [
+      {
+        "kind": "registry",
+        "hive": "HKLM",
+        "path": "SYSTEM\\CurrentControlSet\\Control\\Class\\{4d36e968-e325-11ce-bfc1-08002be10318}\\{adaptador}",
+        "value": "PowerMizerEnable",
+        "type": "REG_DWORD",
+        "data": 1,
+        "dynamic": "adaptadores NVIDIA"
+      },
+      {
+        "kind": "registry",
+        "hive": "HKLM",
+        "path": "SYSTEM\\CurrentControlSet\\Control\\Class\\{4d36e968-e325-11ce-bfc1-08002be10318}\\{adaptador}",
+        "value": "PowerMizerLevel",
+        "type": "REG_DWORD",
+        "data": 1,
+        "dynamic": "adaptadores NVIDIA"
+      },
+      {
+        "kind": "registry",
+        "hive": "HKLM",
+        "path": "SYSTEM\\CurrentControlSet\\Control\\Class\\{4d36e968-e325-11ce-bfc1-08002be10318}\\{adaptador}",
+        "value": "PowerMizerLevelAC",
+        "type": "REG_DWORD",
+        "data": 1,
+        "dynamic": "adaptadores NVIDIA"
+      },
+      {
+        "kind": "registry",
+        "hive": "HKLM",
+        "path": "SYSTEM\\CurrentControlSet\\Control\\Class\\{4d36e968-e325-11ce-bfc1-08002be10318}\\{adaptador}",
+        "value": "PerfLevelSrc",
+        "type": "REG_DWORD",
+        "data": 8738,
+        "dynamic": "adaptadores NVIDIA"
+      }
+    ],
+    "description": "Pide al controlador que mantenga la GPU en su nivel de rendimiento alto. Es un ajuste de Registro, no el selector del Panel de control de NVIDIA.",
+    "expected_impact": "Menos cambios de frecuencia en cargas ligeras. Su efecto depende de la versión del controlador.",
+    "warnings": [
+      "Más consumo y temperatura en reposo.",
+      "Pendiente de validar en hardware NVIDIA real."
+    ],
+    "booster": false,
+    "rust_handler": "core::tweaks::gpu_msi::NVIDIA_MAX_PERFORMANCE",
+    "tests": [
+      "core::tweaks::catalog::tests::roundtrip_gpu_nvidia_max_performance"
+    ],
+    "added_in": "0.1.0"
+  },
+  {
+    "id": "gpu.amd.disable_ulps",
+    "name": "AMD: desactivar ULPS",
+    "category": "gpu",
+    "risk": "moderate",
+    "anticheat_safe": true,
+    "anticheat_notes": "Valor del controlador gráfico en el Registro; compatible.",
+    "requires": {
+      "gpu_vendor": "amd",
+      "hybrid_cpu": null,
+      "multi_l3": null,
+      "asymmetric_x3d": null,
+      "min_windows_build": null,
+      "desktop": null,
+      "admin": true
+    },
+    "needs_reboot": true,
+    "targets": [
+      {
+        "kind": "registry",
+        "hive": "HKLM",
+        "path": "SYSTEM\\CurrentControlSet\\Control\\Class\\{4d36e968-e325-11ce-bfc1-08002be10318}\\{adaptador}",
+        "value": "EnableUlps",
+        "type": "REG_DWORD",
+        "data": 0,
+        "dynamic": "adaptadores AMD"
+      },
+      {
+        "kind": "registry",
+        "hive": "HKLM",
+        "path": "SYSTEM\\CurrentControlSet\\Control\\Class\\{4d36e968-e325-11ce-bfc1-08002be10318}\\{adaptador}",
+        "value": "EnableUlps_NA",
+        "type": "REG_SZ",
+        "data": "0",
+        "dynamic": "solo si el controlador ya lo tiene"
+      }
+    ],
+    "description": "Impide que el controlador deje la tarjeta en estado de energía ultrabaja.",
+    "expected_impact": "Útil sobre todo con varias GPU AMD o problemas al despertar; con una sola tarjeta el cambio es pequeño.",
+    "warnings": [
+      "Algo más de consumo en reposo. Actualizar el controlador puede volver a activarlo."
+    ],
+    "booster": false,
+    "rust_handler": "core::tweaks::gpu_msi::AMD_ULPS",
+    "tests": [
+      "core::tweaks::catalog::tests::roundtrip_gpu_amd_disable_ulps"
+    ],
+    "added_in": "0.1.0"
+  },
+  {
+    "id": "storage.trim.ensure",
+    "name": "Asegurar TRIM en SSD",
+    "category": "storage",
+    "risk": "safe",
+    "anticheat_safe": true,
+    "anticheat_notes": "Compatible: solo Registro; no toca servicios, drivers, arranque, seguridad del kernel ni procesos de juego.",
+    "requires": {
+      "gpu_vendor": null,
+      "hybrid_cpu": null,
+      "multi_l3": null,
+      "asymmetric_x3d": null,
+      "min_windows_build": null,
+      "desktop": null,
+      "admin": true
+    },
+    "needs_reboot": false,
+    "targets": [
+      {
+        "kind": "registry",
+        "hive": "HKLM",
+        "path": "SYSTEM\\CurrentControlSet\\Control\\FileSystem",
+        "value": "DisableDeleteNotification",
+        "type": "REG_DWORD",
+        "data": 0
+      }
+    ],
+    "description": "Vuelve a activar TRIM si alguien lo desactivó. Windows lo trae activado: si ya lo está, no se cambia nada.",
+    "expected_impact": "El SSD mantiene su velocidad de escritura con el tiempo y se desgasta de forma más uniforme.",
+    "warnings": [],
+    "booster": true,
+    "rust_handler": "core::tweaks::registry::STORAGE_TRIM",
+    "tests": [
+      "core::tweaks::catalog::tests::roundtrip_storage_trim_ensure"
+    ],
+    "added_in": "0.1.0"
+  },
+  {
+    "id": "storage.ntfs.last_access",
+    "name": "No actualizar la hora de último acceso (NTFS)",
+    "category": "storage",
+    "risk": "safe",
+    "anticheat_safe": true,
+    "anticheat_notes": "Compatible: solo Registro; no toca servicios, drivers, arranque, seguridad del kernel ni procesos de juego.",
+    "requires": {
+      "gpu_vendor": null,
+      "hybrid_cpu": null,
+      "multi_l3": null,
+      "asymmetric_x3d": null,
+      "min_windows_build": null,
+      "desktop": null,
+      "admin": true
+    },
+    "needs_reboot": true,
+    "targets": [
+      {
+        "kind": "registry",
+        "hive": "HKLM",
+        "path": "SYSTEM\\CurrentControlSet\\Control\\FileSystem",
+        "value": "NtfsDisableLastAccessUpdate",
+        "type": "REG_DWORD",
+        "data": 2147483649
+      }
+    ],
+    "description": "Windows deja de escribir la fecha de último acceso cada vez que se lee un archivo.",
+    "expected_impact": "Menos escrituras pequeñas en disco al abrir muchos archivos (cargas de juegos, compilaciones). Más notable en discos duros.",
+    "warnings": [
+      "Algún programa de copias o de limpieza que ordene por «último acceso» dejará de ver esa fecha actualizada."
+    ],
+    "booster": true,
+    "rust_handler": "core::tweaks::registry::NTFS_LAST_ACCESS",
+    "tests": [
+      "core::tweaks::catalog::tests::roundtrip_storage_ntfs_last_access"
+    ],
+    "added_in": "0.1.0"
+  },
+  {
+    "id": "power.boot.fast_startup",
+    "name": "Desactivar el inicio rápido",
+    "category": "power",
+    "risk": "safe",
+    "anticheat_safe": true,
+    "anticheat_notes": "Compatible: solo Registro; no toca servicios, drivers, arranque, seguridad del kernel ni procesos de juego.",
+    "requires": {
+      "gpu_vendor": null,
+      "hybrid_cpu": null,
+      "multi_l3": null,
+      "asymmetric_x3d": null,
+      "min_windows_build": null,
+      "desktop": null,
+      "admin": true
+    },
+    "needs_reboot": false,
+    "targets": [
+      {
+        "kind": "registry",
+        "hive": "HKLM",
+        "path": "SYSTEM\\CurrentControlSet\\Control\\Session Manager\\Power",
+        "value": "HiberbootEnabled",
+        "type": "REG_DWORD",
+        "data": 0
+      }
+    ],
+    "description": "Cada apagado pasa a ser completo, en lugar de guardar el núcleo de Windows en disco como una hibernación.",
+    "expected_impact": "Evita drivers en mal estado tras apagar y problemas con el arranque dual o las actualizaciones pendientes.",
+    "warnings": [
+      "El equipo tardará algo más en encender. Se nota a partir del siguiente apagado."
+    ],
+    "booster": true,
+    "rust_handler": "core::tweaks::registry::FAST_STARTUP",
+    "tests": [
+      "core::tweaks::catalog::tests::roundtrip_power_boot_fast_startup"
+    ],
+    "added_in": "0.1.0"
+  },
+  {
+    "id": "power.throttling.disable",
+    "name": "Desactivar Power Throttling (EcoQoS)",
+    "category": "power",
+    "risk": "moderate",
+    "anticheat_safe": true,
+    "anticheat_notes": "Compatible: solo Registro; no toca servicios, drivers, arranque, seguridad del kernel ni procesos de juego.",
+    "requires": {
+      "gpu_vendor": null,
+      "hybrid_cpu": null,
+      "multi_l3": null,
+      "asymmetric_x3d": null,
+      "min_windows_build": null,
+      "desktop": true,
+      "admin": true
+    },
+    "needs_reboot": true,
+    "targets": [
+      {
+        "kind": "registry",
+        "hive": "HKLM",
+        "path": "SYSTEM\\CurrentControlSet\\Control\\Power\\PowerThrottling",
+        "value": "PowerThrottlingOff",
+        "type": "REG_DWORD",
+        "data": 1
+      }
+    ],
+    "description": "Windows deja de enviar los procesos en segundo plano a núcleos eficientes y frecuencias bajas.",
+    "expected_impact": "Lanzadores, chat de voz y herramientas de emisión en segundo plano no se ralentizan mientras juegas.",
+    "warnings": [
+      "Sube el consumo eléctrico. Solo se ofrece en equipos de sobremesa."
+    ],
+    "booster": false,
+    "rust_handler": "core::tweaks::registry::POWER_THROTTLING",
+    "tests": [
+      "core::tweaks::catalog::tests::roundtrip_power_throttling_disable"
+    ],
+    "added_in": "0.1.0"
+  },
+  {
+    "id": "input.mouse.acceleration",
+    "name": "Desactivar la aceleración del ratón",
+    "category": "input",
+    "risk": "safe",
+    "anticheat_safe": true,
+    "anticheat_notes": "Compatible: solo Registro; no toca servicios, drivers, arranque, seguridad del kernel ni procesos de juego.",
+    "requires": {
+      "gpu_vendor": null,
+      "hybrid_cpu": null,
+      "multi_l3": null,
+      "asymmetric_x3d": null,
+      "min_windows_build": null,
+      "desktop": null,
+      "admin": false
+    },
+    "needs_reboot": false,
+    "targets": [
+      {
+        "kind": "registry",
+        "hive": "HKCU",
+        "path": "Control Panel\\Mouse",
+        "value": "MouseSpeed",
+        "type": "REG_SZ",
+        "data": "0"
+      },
+      {
+        "kind": "registry",
+        "hive": "HKCU",
+        "path": "Control Panel\\Mouse",
+        "value": "MouseThreshold1",
+        "type": "REG_SZ",
+        "data": "0"
+      },
+      {
+        "kind": "registry",
+        "hive": "HKCU",
+        "path": "Control Panel\\Mouse",
+        "value": "MouseThreshold2",
+        "type": "REG_SZ",
+        "data": "0"
+      }
+    ],
+    "description": "Desactiva «Mejorar la precisión del puntero»: el cursor recorre siempre la misma distancia por cada movimiento físico.",
+    "expected_impact": "Puntería más constante en juegos que usan el cursor de Windows y en el escritorio.",
+    "warnings": [
+      "Se aplica al volver a iniciar sesión.",
+      "Si estás acostumbrado a la aceleración, el puntero se sentirá más lento al principio."
+    ],
+    "booster": true,
+    "rust_handler": "core::tweaks::input::MOUSE_ACCELERATION",
+    "tests": [
+      "core::tweaks::catalog::tests::roundtrip_input_mouse_acceleration"
+    ],
+    "added_in": "0.1.0"
+  },
+  {
+    "id": "input.sticky_keys.shortcut",
+    "name": "Quitar el atajo de Teclas especiales",
+    "category": "input",
+    "risk": "safe",
+    "anticheat_safe": true,
+    "anticheat_notes": "Compatible: solo Registro; no toca servicios, drivers, arranque, seguridad del kernel ni procesos de juego.",
+    "requires": {
+      "gpu_vendor": null,
+      "hybrid_cpu": null,
+      "multi_l3": null,
+      "asymmetric_x3d": null,
+      "min_windows_build": null,
+      "desktop": null,
+      "admin": false
+    },
+    "needs_reboot": false,
+    "targets": [
+      {
+        "kind": "registry",
+        "hive": "HKCU",
+        "path": "Control Panel\\Accessibility\\StickyKeys",
+        "value": "Flags",
+        "type": "REG_SZ",
+        "data": "506"
+      }
+    ],
+    "description": "Pulsar Mayús cinco veces ya no abre el aviso de Teclas especiales, que saca del juego a pantalla completa.",
+    "expected_impact": "Sin interrupciones por pulsar Mayús repetidamente en mitad de una partida.",
+    "warnings": [
+      "Solo se cambia la configuración de serie. Si usas Teclas especiales, se respeta y el ajuste queda bloqueado."
+    ],
+    "booster": false,
+    "rust_handler": "core::tweaks::input::STICKY_KEYS_SHORTCUT",
+    "tests": [
+      "core::tweaks::catalog::tests::roundtrip_input_sticky_keys_shortcut"
+    ],
+    "added_in": "0.1.0"
+  },
+  {
+    "id": "privacy.advertising_id.disable",
+    "name": "Desactivar el identificador de publicidad",
+    "category": "privacy",
+    "risk": "safe",
+    "anticheat_safe": true,
+    "anticheat_notes": "Compatible: solo Registro; no toca servicios, drivers, arranque, seguridad del kernel ni procesos de juego.",
+    "requires": {
+      "gpu_vendor": null,
+      "hybrid_cpu": null,
+      "multi_l3": null,
+      "asymmetric_x3d": null,
+      "min_windows_build": null,
+      "desktop": null,
+      "admin": false
+    },
+    "needs_reboot": false,
+    "targets": [
+      {
+        "kind": "registry",
+        "hive": "HKCU",
+        "path": "Software\\Microsoft\\Windows\\CurrentVersion\\AdvertisingInfo",
+        "value": "Enabled",
+        "type": "REG_DWORD",
+        "data": 0
+      }
+    ],
+    "description": "Las apps dejan de recibir un identificador de publicidad asociado a tu cuenta de Windows.",
+    "expected_impact": "Menos seguimiento publicitario entre aplicaciones. Sin efecto en el rendimiento.",
+    "warnings": [],
+    "booster": true,
+    "rust_handler": "core::tweaks::registry::ADVERTISING_ID",
+    "tests": [
+      "core::tweaks::catalog::tests::roundtrip_privacy_advertising_id_disable"
+    ],
+    "added_in": "0.1.0"
+  },
+  {
+    "id": "privacy.content_delivery.suggestions",
+    "name": "Sin sugerencias ni apps instaladas en silencio",
+    "category": "privacy",
+    "risk": "safe",
+    "anticheat_safe": true,
+    "anticheat_notes": "Compatible: solo Registro; no toca servicios, drivers, arranque, seguridad del kernel ni procesos de juego.",
+    "requires": {
+      "gpu_vendor": null,
+      "hybrid_cpu": null,
+      "multi_l3": null,
+      "asymmetric_x3d": null,
+      "min_windows_build": null,
+      "desktop": null,
+      "admin": false
+    },
+    "needs_reboot": false,
+    "targets": [
+      {
+        "kind": "registry",
+        "hive": "HKCU",
+        "path": "Software\\Microsoft\\Windows\\CurrentVersion\\ContentDeliveryManager",
+        "value": "SilentInstalledAppsEnabled",
+        "type": "REG_DWORD",
+        "data": 0
+      },
+      {
+        "kind": "registry",
+        "hive": "HKCU",
+        "path": "Software\\Microsoft\\Windows\\CurrentVersion\\ContentDeliveryManager",
+        "value": "SystemPaneSuggestionsEnabled",
+        "type": "REG_DWORD",
+        "data": 0
+      },
+      {
+        "kind": "registry",
+        "hive": "HKCU",
+        "path": "Software\\Microsoft\\Windows\\CurrentVersion\\ContentDeliveryManager",
+        "value": "SoftLandingEnabled",
+        "type": "REG_DWORD",
+        "data": 0
+      }
+    ],
+    "description": "Windows deja de instalar apps promocionadas por su cuenta y de mostrar sugerencias y consejos en Inicio y Configuración.",
+    "expected_impact": "Menos apps y descargas en segundo plano que aparecen sin pedirlas.",
+    "warnings": [
+      "Las apps que ya se instalaron no se quitan."
+    ],
+    "booster": true,
+    "rust_handler": "core::tweaks::registry::CONTENT_SUGGESTIONS",
+    "tests": [
+      "core::tweaks::catalog::tests::roundtrip_privacy_content_delivery_suggestions"
+    ],
+    "added_in": "0.1.0"
+  },
+  {
+    "id": "privacy.search.web_suggestions",
+    "name": "Búsqueda de Windows sin resultados web",
+    "category": "privacy",
+    "risk": "safe",
+    "anticheat_safe": true,
+    "anticheat_notes": "Compatible: solo Registro; no toca servicios, drivers, arranque, seguridad del kernel ni procesos de juego.",
+    "requires": {
+      "gpu_vendor": null,
+      "hybrid_cpu": null,
+      "multi_l3": null,
+      "asymmetric_x3d": null,
+      "min_windows_build": 19041,
+      "desktop": null,
+      "admin": false
+    },
+    "needs_reboot": false,
+    "targets": [
+      {
+        "kind": "registry",
+        "hive": "HKCU",
+        "path": "Software\\Policies\\Microsoft\\Windows\\Explorer",
+        "value": "DisableSearchBoxSuggestions",
+        "type": "REG_DWORD",
+        "data": 1
+      }
+    ],
+    "description": "La búsqueda del menú Inicio solo muestra apps, archivos y ajustes del equipo, sin sugerencias de Internet.",
+    "expected_impact": "Búsqueda más rápida y sin enviar lo que escribes a un buscador.",
+    "warnings": [
+      "Es una directiva: Configuración puede indicar que algunas opciones las administra tu organización.",
+      "Se aplica al volver a iniciar sesión."
+    ],
+    "booster": true,
+    "rust_handler": "core::tweaks::registry::SEARCH_WEB_SUGGESTIONS",
+    "tests": [
+      "core::tweaks::catalog::tests::roundtrip_privacy_search_web_suggestions"
+    ],
+    "added_in": "0.1.0"
+  },
+  {
+    "id": "network.delivery_optimization.peering",
+    "name": "Actualizaciones sin compartir con otros equipos",
+    "category": "network",
+    "risk": "safe",
+    "anticheat_safe": true,
+    "anticheat_notes": "Compatible: solo Registro; no toca servicios, drivers, arranque, seguridad del kernel ni procesos de juego.",
+    "requires": {
+      "gpu_vendor": null,
+      "hybrid_cpu": null,
+      "multi_l3": null,
+      "asymmetric_x3d": null,
+      "min_windows_build": null,
+      "desktop": null,
+      "admin": true
+    },
+    "needs_reboot": false,
+    "targets": [
+      {
+        "kind": "registry",
+        "hive": "HKLM",
+        "path": "SOFTWARE\\Policies\\Microsoft\\Windows\\DeliveryOptimization",
+        "value": "DODownloadMode",
+        "type": "REG_DWORD",
+        "data": 0
+      }
+    ],
+    "description": "Windows Update descarga solo de los servidores de Microsoft y deja de subir actualizaciones a otros equipos.",
+    "expected_impact": "Tu conexión no se usa para enviar actualizaciones a otros equipos mientras juegas. Las actualizaciones siguen llegando.",
+    "warnings": [
+      "Es una directiva: Configuración puede indicar que algunas opciones las administra tu organización."
+    ],
+    "booster": true,
+    "rust_handler": "core::tweaks::registry::DELIVERY_OPTIMIZATION",
+    "tests": [
+      "core::tweaks::catalog::tests::roundtrip_network_delivery_optimization_peering"
+    ],
+    "added_in": "0.1.0"
+  },
+  {
+    "id": "privacy.telemetry.policy",
+    "name": "Limitar la telemetría y los avisos de opinión (directiva)",
+    "category": "privacy",
+    "risk": "safe",
+    "anticheat_safe": true,
+    "anticheat_notes": "Compatible: solo Registro; no toca servicios, drivers, arranque, seguridad del kernel ni procesos de juego.",
+    "requires": {
+      "gpu_vendor": null,
+      "hybrid_cpu": null,
+      "multi_l3": null,
+      "asymmetric_x3d": null,
+      "min_windows_build": null,
+      "desktop": null,
+      "admin": true
+    },
+    "needs_reboot": false,
+    "targets": [
+      {
+        "kind": "registry",
+        "hive": "HKLM",
+        "path": "SOFTWARE\\Policies\\Microsoft\\Windows\\DataCollection",
+        "value": "DoNotShowFeedbackNotifications",
+        "type": "REG_DWORD",
+        "data": 1
+      },
+      {
+        "kind": "registry",
+        "hive": "HKLM",
+        "path": "SOFTWARE\\Policies\\Microsoft\\Windows\\DataCollection",
+        "value": "LimitDiagnosticLogCollection",
+        "type": "REG_DWORD",
+        "data": 1
+      },
+      {
+        "kind": "registry",
+        "hive": "HKLM",
+        "path": "SOFTWARE\\Policies\\Microsoft\\Windows\\DataCollection",
+        "value": "DisableOneSettingsDownloads",
+        "type": "REG_DWORD",
+        "data": 1
+      }
+    ],
+    "description": "Windows deja de pedir opiniones, limita el registro de diagnóstico y no descarga configuraciones de telemetría.",
+    "expected_impact": "Menos notificaciones y menos tráfico y escrituras de diagnóstico en segundo plano.",
+    "warnings": [
+      "Es una directiva: Configuración mostrará «Algunas opciones las administra tu organización».",
+      "El nivel de telemetría no se toca aquí; lo fija «Sin Copilot, widgets, Cortana ni historial de actividad»."
+    ],
+    "booster": false,
+    "rust_handler": "core::tweaks::registry::TELEMETRY_POLICY",
+    "tests": [
+      "core::tweaks::catalog::tests::roundtrip_privacy_telemetry_policy"
+    ],
+    "added_in": "0.1.0"
+  },
+  {
+    "id": "privacy.search.cloud_and_cdp",
+    "name": "Búsqueda sin nube ni web y sin «continuar en otro equipo»",
+    "category": "privacy",
+    "risk": "safe",
+    "anticheat_safe": true,
+    "anticheat_notes": "Compatible: solo Registro; no toca servicios, drivers, arranque, seguridad del kernel ni procesos de juego.",
+    "requires": {
+      "gpu_vendor": null,
+      "hybrid_cpu": null,
+      "multi_l3": null,
+      "asymmetric_x3d": null,
+      "min_windows_build": null,
+      "desktop": null,
+      "admin": true
+    },
+    "needs_reboot": false,
+    "targets": [
+      {
+        "kind": "registry",
+        "hive": "HKLM",
+        "path": "SOFTWARE\\Policies\\Microsoft\\Windows\\Windows Search",
+        "value": "AllowCloudSearch",
+        "type": "REG_DWORD",
+        "data": 0
+      },
+      {
+        "kind": "registry",
+        "hive": "HKLM",
+        "path": "SOFTWARE\\Policies\\Microsoft\\Windows\\Windows Search",
+        "value": "ConnectedSearchUseWeb",
+        "type": "REG_DWORD",
+        "data": 0
+      },
+      {
+        "kind": "registry",
+        "hive": "HKLM",
+        "path": "SOFTWARE\\Policies\\Microsoft\\Windows\\System",
+        "value": "EnableCdp",
+        "type": "REG_DWORD",
+        "data": 0
+      }
+    ],
+    "description": "La búsqueda de Windows solo mira el equipo y se desactivan las experiencias entre dispositivos.",
+    "expected_impact": "Menos consultas de red al buscar y menos procesos de sincronización entre equipos.",
+    "warnings": [
+      "Es una directiva: Configuración mostrará que la administra la organización.",
+      "«Continuar en otro equipo» y el portapapeles entre dispositivos dejan de funcionar."
+    ],
+    "booster": false,
+    "rust_handler": "core::tweaks::registry::SEARCH_CLOUD_AND_CDP",
+    "tests": [
+      "core::tweaks::catalog::tests::roundtrip_privacy_search_cloud_and_cdp"
+    ],
+    "added_in": "0.1.0"
+  },
+  {
+    "id": "system.apps.background_policy",
+    "name": "Impedir que las apps de la Tienda corran en segundo plano",
+    "category": "system",
+    "risk": "moderate",
+    "anticheat_safe": true,
+    "anticheat_notes": "Compatible: solo Registro; no toca servicios, drivers, arranque, seguridad del kernel ni procesos de juego.",
+    "requires": {
+      "gpu_vendor": null,
+      "hybrid_cpu": null,
+      "multi_l3": null,
+      "asymmetric_x3d": null,
+      "min_windows_build": null,
+      "desktop": null,
+      "admin": true
+    },
+    "needs_reboot": true,
+    "targets": [
+      {
+        "kind": "registry",
+        "hive": "HKLM",
+        "path": "SOFTWARE\\Policies\\Microsoft\\Windows\\AppPrivacy",
+        "value": "LetAppsRunInBackground",
+        "type": "REG_DWORD",
+        "data": 2
+      },
+      {
+        "kind": "registry",
+        "hive": "HKLM",
+        "path": "SOFTWARE\\Policies\\Microsoft\\Windows\\AppPrivacy",
+        "value": "LetAppsActivateWithVoice",
+        "type": "REG_DWORD",
+        "data": 2
+      }
+    ],
+    "description": "Directiva que fuerza a denegar la ejecución en segundo plano y la activación por voz de las apps de la Tienda.",
+    "expected_impact": "Menos procesos y menos uso de CPU y red mientras juegas.",
+    "warnings": [
+      "Las apps de la Tienda (Correo, Calendario, Mensajes…) dejan de avisar con la ventana cerrada.",
+      "Es una directiva: Configuración mostrará que la administra la organización."
+    ],
+    "booster": false,
+    "rust_handler": "core::tweaks::registry::APPS_BACKGROUND",
+    "tests": [
+      "core::tweaks::catalog::tests::roundtrip_system_apps_background_policy"
+    ],
+    "added_in": "0.1.0"
+  },
+  {
+    "id": "system.gamedvr.disable_gamebar",
+    "name": "Desactivar la Game Bar y la grabación de Windows",
+    "category": "system",
+    "risk": "moderate",
+    "anticheat_safe": true,
+    "anticheat_notes": "Compatible: solo Registro; no toca servicios, drivers, arranque, seguridad del kernel ni procesos de juego. La Game Bar es un overlay de Microsoft: apagarla elimina un posible enganche gráfico.",
+    "requires": {
+      "gpu_vendor": null,
+      "hybrid_cpu": null,
+      "multi_l3": null,
+      "asymmetric_x3d": null,
+      "min_windows_build": null,
+      "desktop": null,
+      "admin": true
+    },
+    "needs_reboot": false,
+    "targets": [
+      {
+        "kind": "registry",
+        "hive": "HKLM",
+        "path": "SOFTWARE\\Policies\\Microsoft\\Windows\\GameDVR",
+        "value": "AllowGameDVR",
+        "type": "REG_DWORD",
+        "data": 0
+      },
+      {
+        "kind": "registry",
+        "hive": "HKCU",
+        "path": "System\\GameConfigStore",
+        "value": "GameDVR_Enabled",
+        "type": "REG_DWORD",
+        "data": 0
+      },
+      {
+        "kind": "registry",
+        "hive": "HKCU",
+        "path": "Software\\Microsoft\\Windows\\CurrentVersion\\GameDVR",
+        "value": "AppCaptureEnabled",
+        "type": "REG_DWORD",
+        "data": 0
+      },
+      {
+        "kind": "registry",
+        "hive": "HKCU",
+        "path": "Software\\Microsoft\\GameBar",
+        "value": "UseNexusForGameBarEnabled",
+        "type": "REG_DWORD",
+        "data": 0
+      },
+      {
+        "kind": "registry",
+        "hive": "HKCU",
+        "path": "Software\\Microsoft\\GameBar",
+        "value": "ShowStartupPanel",
+        "type": "REG_DWORD",
+        "data": 0
+      }
+    ],
+    "description": "Apaga la directiva de grabación de juegos, la captura de la app, el aviso de bienvenida y que el botón del mando abra la Game Bar.",
+    "expected_impact": "Sin el overlay ni la captura en segundo plano: menos carga y sin ventanas emergentes en pleno juego.",
+    "warnings": [
+      "Win+G y el botón Xbox del mando dejan de abrir la Game Bar; no se podrá grabar con ella.",
+      "Complementa a «Desactivar la captura de segundo plano» (otro valor del mismo grupo)."
+    ],
+    "booster": false,
+    "rust_handler": "core::tweaks::registry::GAME_BAR",
+    "tests": [
+      "core::tweaks::catalog::tests::roundtrip_system_gamedvr_disable_gamebar"
+    ],
+    "added_in": "0.1.0"
+  },
+  {
+    "id": "system.browsers.background_off",
+    "name": "Navegadores sin proceso residente ni métricas (directiva)",
+    "category": "system",
+    "risk": "moderate",
+    "anticheat_safe": true,
+    "anticheat_notes": "Compatible: solo Registro; no toca servicios, drivers, arranque, seguridad del kernel ni procesos de juego.",
+    "requires": {
+      "gpu_vendor": null,
+      "hybrid_cpu": null,
+      "multi_l3": null,
+      "asymmetric_x3d": null,
+      "min_windows_build": null,
+      "desktop": null,
+      "admin": true
+    },
+    "needs_reboot": false,
+    "targets": [
+      {
+        "kind": "registry",
+        "hive": "HKLM",
+        "path": "SOFTWARE\\Policies\\Google\\Chrome",
+        "value": "BackgroundModeEnabled",
+        "type": "REG_DWORD",
+        "data": 0
+      },
+      {
+        "kind": "registry",
+        "hive": "HKLM",
+        "path": "SOFTWARE\\Policies\\Google\\Chrome",
+        "value": "StartupBoostEnabled",
+        "type": "REG_DWORD",
+        "data": 0
+      },
+      {
+        "kind": "registry",
+        "hive": "HKLM",
+        "path": "SOFTWARE\\Policies\\Google\\Chrome",
+        "value": "MetricsReportingEnabled",
+        "type": "REG_DWORD",
+        "data": 0
+      },
+      {
+        "kind": "registry",
+        "hive": "HKLM",
+        "path": "SOFTWARE\\Policies\\BraveSoftware\\Brave",
+        "value": "BackgroundModeEnabled",
+        "type": "REG_DWORD",
+        "data": 0
+      },
+      {
+        "kind": "registry",
+        "hive": "HKLM",
+        "path": "SOFTWARE\\Policies\\BraveSoftware\\Brave",
+        "value": "MetricsReportingEnabled",
+        "type": "REG_DWORD",
+        "data": 0
+      },
+      {
+        "kind": "registry",
+        "hive": "HKLM",
+        "path": "SOFTWARE\\Policies\\Vivaldi",
+        "value": "BackgroundModeEnabled",
+        "type": "REG_DWORD",
+        "data": 0
+      },
+      {
+        "kind": "registry",
+        "hive": "HKLM",
+        "path": "SOFTWARE\\Policies\\Microsoft\\Edge",
+        "value": "StartupBoostEnabled",
+        "type": "REG_DWORD",
+        "data": 0
+      },
+      {
+        "kind": "registry",
+        "hive": "HKLM",
+        "path": "SOFTWARE\\Policies\\Microsoft\\Edge",
+        "value": "MetricsReportingEnabled",
+        "type": "REG_DWORD",
+        "data": 0
+      },
+      {
+        "kind": "registry",
+        "hive": "HKLM",
+        "path": "SOFTWARE\\Policies\\Microsoft\\Edge",
+        "value": "PersonalizationReportingEnabled",
+        "type": "REG_DWORD",
+        "data": 0
+      },
+      {
+        "kind": "registry",
+        "hive": "HKLM",
+        "path": "SOFTWARE\\Policies\\Mozilla\\Firefox",
+        "value": "DisableTelemetry",
+        "type": "REG_DWORD",
+        "data": 1
+      }
+    ],
+    "description": "Chrome, Brave y Vivaldi no siguen en memoria al cerrarlos; Chrome y Edge no precargan al iniciar sesión, y Chrome, Brave, Edge y Firefox no envían métricas.",
+    "expected_impact": "Menos RAM y CPU ocupadas con el navegador cerrado.",
+    "warnings": [
+      "Los navegadores mostrarán «administrado por tu organización».",
+      "Sin proceso residente, las webs dejan de dar avisos con el navegador cerrado.",
+      "No toca la aceleración por hardware. «Modo en segundo plano» de Edge lo escribe el perfil Mega."
+    ],
+    "booster": false,
+    "rust_handler": "core::tweaks::registry::BROWSERS_BACKGROUND",
+    "tests": [
+      "core::tweaks::catalog::tests::roundtrip_system_browsers_background_off"
+    ],
+    "added_in": "0.1.0"
+  },
+  {
+    "id": "privacy.location.disable",
+    "name": "Desactivar la ubicación y los sensores (directiva)",
+    "category": "privacy",
+    "risk": "moderate",
+    "anticheat_safe": true,
+    "anticheat_notes": "Compatible: solo Registro; no toca servicios, drivers, arranque, seguridad del kernel ni procesos de juego.",
+    "requires": {
+      "gpu_vendor": null,
+      "hybrid_cpu": null,
+      "multi_l3": null,
+      "asymmetric_x3d": null,
+      "min_windows_build": null,
+      "desktop": null,
+      "admin": true
+    },
+    "needs_reboot": false,
+    "targets": [
+      {
+        "kind": "registry",
+        "hive": "HKLM",
+        "path": "SOFTWARE\\Policies\\Microsoft\\Windows\\LocationAndSensors",
+        "value": "DisableLocation",
+        "type": "REG_DWORD",
+        "data": 1
+      },
+      {
+        "kind": "registry",
+        "hive": "HKLM",
+        "path": "SOFTWARE\\Policies\\Microsoft\\Windows\\LocationAndSensors",
+        "value": "DisableWindowsLocationProvider",
+        "type": "REG_DWORD",
+        "data": 1
+      },
+      {
+        "kind": "registry",
+        "hive": "HKLM",
+        "path": "SOFTWARE\\Policies\\Microsoft\\Windows\\LocationAndSensors",
+        "value": "DisableSensors",
+        "type": "REG_DWORD",
+        "data": 1
+      }
+    ],
+    "description": "Windows deja de calcular y compartir la ubicación y de activar los sensores.",
+    "expected_impact": "Menos servicios y consultas de ubicación en segundo plano; más privacidad.",
+    "warnings": [
+      "La zona horaria automática, Mapas, el tiempo y «Encontrar mi dispositivo» dejan de funcionar.",
+      "Es una directiva: Configuración mostrará que la administra la organización."
+    ],
+    "booster": false,
+    "rust_handler": "core::tweaks::registry::LOCATION_OFF",
+    "tests": [
+      "core::tweaks::catalog::tests::roundtrip_privacy_location_disable"
+    ],
+    "added_in": "0.1.0"
+  },
+  {
+    "id": "input.accessibility.hotkeys",
+    "name": "Quitar los atajos de Teclas de filtro, alternancia, alto contraste y del mouse",
+    "category": "input",
+    "risk": "safe",
+    "anticheat_safe": true,
+    "anticheat_notes": "Compatible: solo Registro; no toca servicios, drivers, arranque, seguridad del kernel ni procesos de juego.",
+    "requires": {
+      "gpu_vendor": null,
+      "hybrid_cpu": null,
+      "multi_l3": null,
+      "asymmetric_x3d": null,
+      "min_windows_build": null,
+      "desktop": null,
+      "admin": false
+    },
+    "needs_reboot": false,
+    "targets": [
+      {
+        "kind": "registry",
+        "hive": "HKCU",
+        "path": "Control Panel\\Accessibility\\Keyboard Response",
+        "value": "Flags",
+        "type": "REG_SZ",
+        "data": "valor actual sin el bit 0x4 (atajo)"
+      },
+      {
+        "kind": "registry",
+        "hive": "HKCU",
+        "path": "Control Panel\\Accessibility\\ToggleKeys",
+        "value": "Flags",
+        "type": "REG_SZ",
+        "data": "valor actual sin el bit 0x4 (atajo)"
+      },
+      {
+        "kind": "registry",
+        "hive": "HKCU",
+        "path": "Control Panel\\Accessibility\\HighContrast",
+        "value": "Flags",
+        "type": "REG_SZ",
+        "data": "valor actual sin el bit 0x4 (atajo)"
+      },
+      {
+        "kind": "registry",
+        "hive": "HKCU",
+        "path": "Control Panel\\Accessibility\\MouseKeys",
+        "value": "Flags",
+        "type": "REG_SZ",
+        "data": "valor actual sin el bit 0x4 (atajo)"
+      }
+    ],
+    "description": "Mantener Mayús derecha 8 s, Bloq Num 5 s, Alt+Mayús+Impr Pant o Alt+Mayús+Bloq Num ya no abren avisos de accesibilidad.",
+    "expected_impact": "Sin ventanas emergentes que sacan del juego a pantalla completa.",
+    "warnings": [
+      "Solo se apaga el atajo; el resto de la configuración se conserva. Si tienes encendida alguna de estas funciones, el ajuste queda bloqueado.",
+      "Cerrar y abrir sesión para que surta efecto."
+    ],
+    "booster": false,
+    "rust_handler": "core::tweaks::input::ACCESSIBILITY_HOTKEYS",
+    "tests": [
+      "core::tweaks::catalog::tests::roundtrip_input_accessibility_hotkeys"
+    ],
+    "added_in": "0.1.0"
+  },
+  {
+    "id": "services.diagnostics.disable",
+    "name": "Desactivar los servicios de diagnóstico de Windows",
+    "category": "services",
+    "risk": "moderate",
+    "anticheat_safe": true,
+    "anticheat_notes": "Compatible: servicios de telemetría y diagnóstico de Microsoft; ningún anti-cheat depende de ellos.",
+    "requires": {
+      "gpu_vendor": null,
+      "hybrid_cpu": null,
+      "multi_l3": null,
+      "asymmetric_x3d": null,
+      "min_windows_build": null,
+      "desktop": null,
+      "admin": true
+    },
+    "needs_reboot": false,
+    "targets": [
+      {
+        "kind": "service",
+        "name": "diagsvc",
+        "start": "disabled"
+      },
+      {
+        "kind": "service",
+        "name": "diagnosticshub.standardcollector.service",
+        "start": "disabled"
+      },
+      {
+        "kind": "service",
+        "name": "dcpsvc",
+        "start": "disabled"
+      }
+    ],
+    "description": "Detiene el servicio de ejecución de diagnósticos, el recolector del centro de diagnóstico y la publicación de datos de uso.",
+    "expected_impact": "Menos actividad de diagnóstico y de red en segundo plano.",
+    "warnings": [
+      "El perfilador de Visual Studio y otras herramientas de diagnóstico dejan de funcionar.",
+      "Los solucionadores de problemas de Windows pueden no ejecutarse hasta restaurarlo."
+    ],
+    "booster": false,
+    "rust_handler": "core::tweaks::services::DIAGNOSTICS",
+    "tests": [
+      "core::tweaks::catalog::tests::roundtrip_services_diagnostics_disable"
+    ],
+    "added_in": "0.1.0"
+  },
+  {
+    "id": "input.mouse.speed_1to1",
+    "name": "Velocidad del puntero 1:1",
+    "category": "input",
+    "risk": "safe",
+    "anticheat_safe": true,
+    "anticheat_notes": "Compatible: solo Registro (preferencias de entrada y parámetros de las colas de los drivers de clase de Windows); no toca servicios, binarios de drivers, arranque, seguridad del kernel ni procesos de juego. KaelOS ya los aplicaba en el perfil Mega.",
+    "requires": {
+      "gpu_vendor": null,
+      "hybrid_cpu": null,
+      "multi_l3": null,
+      "asymmetric_x3d": null,
+      "min_windows_build": null,
+      "desktop": null,
+      "admin": false
+    },
+    "needs_reboot": false,
+    "targets": [
+      {
+        "kind": "registry",
+        "hive": "HKCU",
+        "path": "Control Panel\\Mouse",
+        "value": "MouseSensitivity",
+        "type": "REG_SZ",
+        "data": "10"
+      }
+    ],
+    "description": "Deja la velocidad del puntero en la marca 6 de 11: un píxel por cada cuenta del sensor.",
+    "expected_impact": "Es el valor de serie de Windows: repara un equipo que lo tenga cambiado, no lo optimiza. Con la aceleración desactivada, el cursor sigue exactamente los DPI del ratón, sin saltarse ni inventar movimiento.",
+    "warnings": [
+      "Se aplica al volver a iniciar sesión.",
+      "Si usabas otra velocidad, ajusta los DPI del ratón para compensar."
+    ],
+    "booster": false,
+    "rust_handler": "core::tweaks::input::MOUSE_SPEED_1TO1",
+    "tests": [
+      "core::tweaks::catalog::tests::roundtrip_input_mouse_speed_1to1"
+    ],
+    "added_in": "0.2.0"
+  },
+  {
+    "id": "input.keyboard.repeat",
+    "name": "Repetición de teclas inmediata",
+    "category": "input",
+    "risk": "safe",
+    "anticheat_safe": true,
+    "anticheat_notes": "Compatible: solo Registro (preferencias de entrada y parámetros de las colas de los drivers de clase de Windows); no toca servicios, binarios de drivers, arranque, seguridad del kernel ni procesos de juego. KaelOS ya los aplicaba en el perfil Mega.",
+    "requires": {
+      "gpu_vendor": null,
+      "hybrid_cpu": null,
+      "multi_l3": null,
+      "asymmetric_x3d": null,
+      "min_windows_build": null,
+      "desktop": null,
+      "admin": false
+    },
+    "needs_reboot": false,
+    "targets": [
+      {
+        "kind": "registry",
+        "hive": "HKCU",
+        "path": "Control Panel\\Keyboard",
+        "value": "KeyboardDelay",
+        "type": "REG_SZ",
+        "data": "0"
+      },
+      {
+        "kind": "registry",
+        "hive": "HKCU",
+        "path": "Control Panel\\Keyboard",
+        "value": "KeyboardSpeed",
+        "type": "REG_SZ",
+        "data": "31"
+      }
+    ],
+    "description": "Retardo mínimo antes de repetir una tecla mantenida y velocidad de repetición máxima.",
+    "expected_impact": "Las teclas mantenidas repiten antes; no cambia la latencia de la primera pulsación.",
+    "warnings": [
+      "Se aplica al volver a iniciar sesión.",
+      "Escribiendo rápido puede repetirse una tecla sin querer."
+    ],
+    "booster": false,
+    "rust_handler": "core::tweaks::input::KEYBOARD_REPEAT",
+    "tests": [
+      "core::tweaks::catalog::tests::roundtrip_input_keyboard_repeat"
+    ],
+    "added_in": "0.2.0"
+  },
+  {
+    "id": "input.mouse.queue_size",
+    "name": "Cola de entrada del ratón a 50",
+    "category": "input",
+    "risk": "moderate",
+    "anticheat_safe": true,
+    "anticheat_notes": "Compatible: solo Registro (preferencias de entrada y parámetros de las colas de los drivers de clase de Windows); no toca servicios, binarios de drivers, arranque, seguridad del kernel ni procesos de juego. KaelOS ya los aplicaba en el perfil Mega.",
+    "requires": {
+      "gpu_vendor": null,
+      "hybrid_cpu": null,
+      "multi_l3": null,
+      "asymmetric_x3d": null,
+      "min_windows_build": null,
+      "desktop": null,
+      "admin": true
+    },
+    "needs_reboot": true,
+    "targets": [
+      {
+        "kind": "registry",
+        "hive": "HKLM",
+        "path": "SYSTEM\\CurrentControlSet\\Services\\mouclass\\Parameters",
+        "value": "MouseDataQueueSize",
+        "type": "REG_DWORD",
+        "data": 50
+      }
+    ],
+    "description": "Reduce el búfer del driver de clase del ratón de 100 a 50 paquetes.",
+    "expected_impact": "Sin mejora de latencia medida: la cola solo se usa si Windows tarda en leer el ratón. Algo menos de memoria del driver.",
+    "warnings": [
+      "Requiere reiniciar.",
+      "Con ratones de 4–8 kHz, una cola más pequeña puede perder movimiento si el sistema se atasca; si notas saltos, restáuralo."
+    ],
+    "booster": false,
+    "rust_handler": "core::tweaks::input::MOUSE_QUEUE",
+    "tests": [
+      "core::tweaks::catalog::tests::roundtrip_input_mouse_queue_size"
+    ],
+    "added_in": "0.2.0"
+  },
+  {
+    "id": "input.keyboard.queue_size",
+    "name": "Cola de entrada del teclado a 50",
+    "category": "input",
+    "risk": "moderate",
+    "anticheat_safe": true,
+    "anticheat_notes": "Compatible: solo Registro (preferencias de entrada y parámetros de las colas de los drivers de clase de Windows); no toca servicios, binarios de drivers, arranque, seguridad del kernel ni procesos de juego. KaelOS ya los aplicaba en el perfil Mega.",
+    "requires": {
+      "gpu_vendor": null,
+      "hybrid_cpu": null,
+      "multi_l3": null,
+      "asymmetric_x3d": null,
+      "min_windows_build": null,
+      "desktop": null,
+      "admin": true
+    },
+    "needs_reboot": true,
+    "targets": [
+      {
+        "kind": "registry",
+        "hive": "HKLM",
+        "path": "SYSTEM\\CurrentControlSet\\Services\\kbdclass\\Parameters",
+        "value": "KeyboardDataQueueSize",
+        "type": "REG_DWORD",
+        "data": 50
+      }
+    ],
+    "description": "Reduce el búfer del driver de clase del teclado de 100 a 50 paquetes.",
+    "expected_impact": "Sin mejora de latencia medida: la cola solo se usa si Windows tarda en leer el teclado.",
+    "warnings": [
+      "Requiere reiniciar.",
+      "Si alguna pulsación se pierde, restáuralo."
+    ],
+    "booster": false,
+    "rust_handler": "core::tweaks::input::KEYBOARD_QUEUE",
+    "tests": [
+      "core::tweaks::catalog::tests::roundtrip_input_keyboard_queue_size"
+    ],
+    "added_in": "0.2.0"
+  },
+  {
+    "id": "system.cpu.disable_mitigations",
+    "name": "Desactivar las mitigaciones de Spectre y Meltdown",
+    "category": "system",
+    "risk": "advanced",
+    "anticheat_safe": false,
+    "anticheat_notes": "No consta que ningún anti-cheat las exija, pero reduce la seguridad del sistema: se trata como precaución.",
+    "requires": {
+      "gpu_vendor": null,
+      "hybrid_cpu": null,
+      "multi_l3": null,
+      "asymmetric_x3d": null,
+      "min_windows_build": null,
+      "desktop": null,
+      "admin": true
+    },
+    "needs_reboot": true,
+    "targets": [
+      {
+        "kind": "registry",
+        "hive": "HKLM",
+        "path": "SYSTEM\\CurrentControlSet\\Control\\Session Manager\\Memory Management",
+        "value": "FeatureSettingsOverride",
+        "type": "REG_DWORD",
+        "data": 3
+      },
+      {
+        "kind": "registry",
+        "hive": "HKLM",
+        "path": "SYSTEM\\CurrentControlSet\\Control\\Session Manager\\Memory Management",
+        "value": "FeatureSettingsOverrideMask",
+        "type": "REG_DWORD",
+        "data": 3
+      }
+    ],
+    "description": "Apaga las protecciones del núcleo contra Spectre (variante 2) y Meltdown con los valores que documenta Microsoft.",
+    "expected_impact": "Puede recuperar algo de rendimiento en procesadores antiguos. En CPUs recientes la diferencia suele ser nula o negativa.",
+    "warnings": [
+      "Un programa o una página web maliciosa podría leer memoria que no le corresponde, incluidas contraseñas.",
+      "No lo uses en un equipo con datos sensibles, de trabajo o compartido."
+    ],
+    "booster": false,
+    "rust_handler": "core::tweaks::registry::CPU_MITIGATIONS",
+    "tests": [
+      "core::tweaks::catalog::tests::roundtrip_system_cpu_disable_mitigations"
+    ],
+    "added_in": "0.1.0"
+  },
+  {
+    "id": "system.timer.global_requests",
+    "name": "Resolución de temporizador global (Windows 11)",
+    "category": "system",
+    "risk": "advanced",
+    "anticheat_safe": false,
+    "anticheat_notes": "Cambia el comportamiento del núcleo; no está en la lista verde, así que se trata como precaución.",
+    "requires": {
+      "gpu_vendor": null,
+      "hybrid_cpu": null,
+      "multi_l3": null,
+      "asymmetric_x3d": null,
+      "min_windows_build": 22000,
+      "desktop": null,
+      "admin": true
+    },
+    "needs_reboot": true,
+    "targets": [
+      {
+        "kind": "registry",
+        "hive": "HKLM",
+        "path": "SYSTEM\\CurrentControlSet\\Control\\Session Manager\\kernel",
+        "value": "GlobalTimerResolutionRequests",
+        "type": "REG_DWORD",
+        "data": 1
+      }
+    ],
+    "description": "Hace que la resolución de temporizador pedida por un programa vuelva a afectar a todo el sistema, como antes de Windows 10 2004.",
+    "expected_impact": "Por sí solo no cambia la resolución: sirve para que el temporizador de esta pantalla alcance a tus juegos.",
+    "warnings": [
+      "Más interrupciones y consumo mientras haya un programa pidiendo alta resolución.",
+      "Ajuste poco documentado por Microsoft: una actualización puede dejar de respetarlo."
+    ],
+    "booster": false,
+    "rust_handler": "core::tweaks::registry::TIMER_GLOBAL",
+    "tests": [
+      "core::tweaks::catalog::tests::roundtrip_system_timer_global_requests"
+    ],
+    "added_in": "0.1.0"
+  },
+  {
+    "id": "services.memory.disable_sysmain",
+    "name": "Deshabilitar SysMain (Superfetch)",
+    "category": "services",
+    "risk": "advanced",
+    "anticheat_safe": false,
+    "anticheat_notes": "Ningún anti-cheat conocido depende de él, pero no está en la lista verde: precaución.",
+    "requires": {
+      "gpu_vendor": null,
+      "hybrid_cpu": null,
+      "multi_l3": null,
+      "asymmetric_x3d": null,
+      "min_windows_build": null,
+      "desktop": null,
+      "admin": true
+    },
+    "needs_reboot": false,
+    "targets": [
+      {
+        "kind": "service",
+        "name": "SysMain",
+        "start": "disabled"
+      }
+    ],
+    "description": "Detiene la precarga en memoria de las aplicaciones que más usas.",
+    "expected_impact": "Menos actividad de disco en segundo plano en algunos equipos.",
+    "warnings": [
+      "Los programas habituales pueden tardar más en abrir, sobre todo con disco mecánico.",
+      "También desactiva la compresión de memoria: con poca RAM el equipo puede ir peor."
+    ],
+    "booster": false,
+    "rust_handler": "core::tweaks::services::SYSMAIN",
+    "tests": [
+      "core::tweaks::catalog::tests::roundtrip_services_memory_disable_sysmain"
+    ],
+    "added_in": "0.1.0"
+  },
+  {
+    "id": "services.search.disable_indexer",
+    "name": "Deshabilitar el indexador de Windows Search",
+    "category": "services",
+    "risk": "advanced",
+    "anticheat_safe": false,
+    "anticheat_notes": "Ningún anti-cheat conocido depende de él, pero no está en la lista verde: precaución.",
+    "requires": {
+      "gpu_vendor": null,
+      "hybrid_cpu": null,
+      "multi_l3": null,
+      "asymmetric_x3d": null,
+      "min_windows_build": null,
+      "desktop": null,
+      "admin": true
+    },
+    "needs_reboot": false,
+    "targets": [
+      {
+        "kind": "service",
+        "name": "WSearch",
+        "start": "disabled"
+      }
+    ],
+    "description": "Detiene el servicio que indexa archivos y correo para las búsquedas.",
+    "expected_impact": "Evita ráfagas de CPU y disco mientras se indexa.",
+    "warnings": [
+      "La búsqueda del menú Inicio, el Explorador y Outlook se vuelve lenta o incompleta."
+    ],
+    "booster": false,
+    "rust_handler": "core::tweaks::services::SEARCH_INDEXER",
+    "tests": [
+      "core::tweaks::catalog::tests::roundtrip_services_search_disable_indexer"
+    ],
+    "added_in": "0.1.0"
+  },
+  {
+    "id": "ui.context_menu.classic",
+    "name": "Menú contextual clásico",
+    "category": "ui",
+    "risk": "safe",
+    "anticheat_safe": true,
+    "anticheat_notes": "Compatible: solo Registro de la interfaz o de directivas de Windows; no toca servicios anti-cheat, drivers, arranque, seguridad del kernel ni procesos de juego.",
+    "requires": {
+      "gpu_vendor": null,
+      "hybrid_cpu": null,
+      "multi_l3": null,
+      "asymmetric_x3d": null,
+      "min_windows_build": 22000,
+      "desktop": null,
+      "admin": false
+    },
+    "needs_reboot": true,
+    "targets": [
+      {
+        "kind": "registry",
+        "hive": "HKCU",
+        "path": "Software\\Classes\\CLSID\\{86ca1aa0-34aa-4e8b-a509-50c905bae2a2}\\InprocServer32",
+        "value": "",
+        "type": "REG_SZ",
+        "data": ""
+      }
+    ],
+    "description": "El clic derecho vuelve a mostrar todas las opciones, sin «Mostrar más opciones».",
+    "expected_impact": "Menos clics; sin efecto en el rendimiento.",
+    "warnings": [
+      "Se nota tras reiniciar el Explorador o cerrar sesión."
+    ],
+    "booster": false,
+    "rust_handler": "core::tweaks::registry::CLASSIC_CONTEXT_MENU",
+    "tests": [
+      "core::tweaks::catalog::tests::roundtrip_ui_context_menu_classic"
+    ],
+    "added_in": "0.1.0"
+  },
+  {
+    "id": "ui.explorer.basics",
+    "name": "Explorador: extensiones visibles y abrir en «Este equipo»",
+    "category": "ui",
+    "risk": "safe",
+    "anticheat_safe": true,
+    "anticheat_notes": "Compatible: solo Registro de la interfaz o de directivas de Windows; no toca servicios anti-cheat, drivers, arranque, seguridad del kernel ni procesos de juego.",
+    "requires": {
+      "gpu_vendor": null,
+      "hybrid_cpu": null,
+      "multi_l3": null,
+      "asymmetric_x3d": null,
+      "min_windows_build": null,
+      "desktop": null,
+      "admin": false
+    },
+    "needs_reboot": false,
+    "targets": [
+      {
+        "kind": "registry",
+        "hive": "HKCU",
+        "path": "Software\\Microsoft\\Windows\\CurrentVersion\\Explorer\\Advanced",
+        "value": "HideFileExt",
+        "type": "REG_DWORD",
+        "data": 0
+      },
+      {
+        "kind": "registry",
+        "hive": "HKCU",
+        "path": "Software\\Microsoft\\Windows\\CurrentVersion\\Explorer\\Advanced",
+        "value": "LaunchTo",
+        "type": "REG_DWORD",
+        "data": 1
+      }
+    ],
+    "description": "Muestra las extensiones de archivo y el Explorador abre en «Este equipo».",
+    "expected_impact": "Más claro y más seguro (se ve si un archivo es un .exe).",
+    "warnings": [],
+    "booster": false,
+    "rust_handler": "core::tweaks::registry::EXPLORER_BASICS",
+    "tests": [
+      "core::tweaks::catalog::tests::roundtrip_ui_explorer_basics"
+    ],
+    "added_in": "0.1.0"
+  },
+  {
+    "id": "ui.taskbar.minimal",
+    "name": "Barra de tareas minimalista",
+    "category": "ui",
+    "risk": "safe",
+    "anticheat_safe": true,
+    "anticheat_notes": "Compatible: solo Registro de la interfaz o de directivas de Windows; no toca servicios anti-cheat, drivers, arranque, seguridad del kernel ni procesos de juego.",
+    "requires": {
+      "gpu_vendor": null,
+      "hybrid_cpu": null,
+      "multi_l3": null,
+      "asymmetric_x3d": null,
+      "min_windows_build": 22000,
+      "desktop": null,
+      "admin": false
+    },
+    "needs_reboot": false,
+    "targets": [
+      {
+        "kind": "registry",
+        "hive": "HKCU",
+        "path": "Software\\Microsoft\\Windows\\CurrentVersion\\Explorer\\Advanced",
+        "value": "ShowCopilotButton",
+        "type": "REG_DWORD",
+        "data": 0
+      },
+      {
+        "kind": "registry",
+        "hive": "HKCU",
+        "path": "Software\\Microsoft\\Windows\\CurrentVersion\\Explorer\\Advanced",
+        "value": "ShowTaskViewButton",
+        "type": "REG_DWORD",
+        "data": 0
+      },
+      {
+        "kind": "registry",
+        "hive": "HKCU",
+        "path": "Software\\Microsoft\\Windows\\CurrentVersion\\Explorer\\Advanced",
+        "value": "TaskbarMn",
+        "type": "REG_DWORD",
+        "data": 0
+      },
+      {
+        "kind": "registry",
+        "hive": "HKCU",
+        "path": "Software\\Microsoft\\Windows\\CurrentVersion\\Explorer\\Advanced",
+        "value": "Start_IrisRecommendations",
+        "type": "REG_DWORD",
+        "data": 0
+      },
+      {
+        "kind": "registry",
+        "hive": "HKCU",
+        "path": "Software\\Microsoft\\Windows\\CurrentVersion\\Search",
+        "value": "SearchboxTaskbarMode",
+        "type": "REG_DWORD",
+        "data": 0
+      }
+    ],
+    "description": "Quita de la barra Copilot, Vista de tareas, Chat y la búsqueda, y las recomendaciones de Inicio.",
+    "expected_impact": "Barra limpia; sin efecto en FPS.",
+    "warnings": [
+      "La búsqueda sigue disponible pulsando la tecla Windows y escribiendo."
+    ],
+    "booster": false,
+    "rust_handler": "core::tweaks::registry::TASKBAR_MINIMAL",
+    "tests": [
+      "core::tweaks::catalog::tests::roundtrip_ui_taskbar_minimal"
+    ],
+    "added_in": "0.1.0"
+  },
+  {
+    "id": "ui.visual_effects.lean",
+    "name": "Efectos visuales ligeros",
+    "category": "ui",
+    "risk": "safe",
+    "anticheat_safe": true,
+    "anticheat_notes": "Compatible: solo Registro de la interfaz o de directivas de Windows; no toca servicios anti-cheat, drivers, arranque, seguridad del kernel ni procesos de juego.",
+    "requires": {
+      "gpu_vendor": null,
+      "hybrid_cpu": null,
+      "multi_l3": null,
+      "asymmetric_x3d": null,
+      "min_windows_build": null,
+      "desktop": null,
+      "admin": false
+    },
+    "needs_reboot": true,
+    "targets": [
+      {
+        "kind": "registry",
+        "hive": "HKCU",
+        "path": "Software\\Microsoft\\Windows\\CurrentVersion\\Explorer\\VisualEffects",
+        "value": "VisualFXSetting",
+        "type": "REG_DWORD",
+        "data": 3
+      },
+      {
+        "kind": "registry",
+        "hive": "HKCU",
+        "path": "Software\\Microsoft\\Windows\\CurrentVersion\\Explorer\\Advanced",
+        "value": "TaskbarAnimations",
+        "type": "REG_DWORD",
+        "data": 0
+      },
+      {
+        "kind": "registry",
+        "hive": "HKCU",
+        "path": "Software\\Microsoft\\Windows\\CurrentVersion\\Explorer\\Advanced",
+        "value": "IconsOnly",
+        "type": "REG_DWORD",
+        "data": 0
+      },
+      {
+        "kind": "registry",
+        "hive": "HKCU",
+        "path": "Control Panel\\Desktop\\WindowMetrics",
+        "value": "MinAnimate",
+        "type": "REG_SZ",
+        "data": "0"
+      },
+      {
+        "kind": "registry",
+        "hive": "HKCU",
+        "path": "Control Panel\\Desktop",
+        "value": "FontSmoothing",
+        "type": "REG_SZ",
+        "data": "2"
+      }
+    ],
+    "description": "Sin animaciones de la barra de tareas ni al minimizar; conserva ClearType y las miniaturas.",
+    "expected_impact": "Ventanas que responden al instante; impacto en FPS nulo.",
+    "warnings": [
+      "Se aplica del todo al cerrar sesión."
+    ],
+    "booster": false,
+    "rust_handler": "core::tweaks::registry::VISUAL_EFFECTS_LEAN",
+    "tests": [
+      "core::tweaks::catalog::tests::roundtrip_ui_visual_effects_lean"
+    ],
+    "added_in": "0.1.0"
+  },
+  {
+    "id": "privacy.windows.ai_and_feeds",
+    "name": "Sin Copilot, widgets, Cortana ni historial de actividad",
+    "category": "privacy",
+    "risk": "safe",
+    "anticheat_safe": true,
+    "anticheat_notes": "Compatible: solo Registro de la interfaz o de directivas de Windows; no toca servicios anti-cheat, drivers, arranque, seguridad del kernel ni procesos de juego.",
+    "requires": {
+      "gpu_vendor": null,
+      "hybrid_cpu": null,
+      "multi_l3": null,
+      "asymmetric_x3d": null,
+      "min_windows_build": null,
+      "desktop": null,
+      "admin": true
+    },
+    "needs_reboot": false,
+    "targets": [
+      {
+        "kind": "registry",
+        "hive": "HKLM",
+        "path": "SOFTWARE\\Policies\\Microsoft\\Windows\\DataCollection",
+        "value": "AllowTelemetry",
+        "type": "REG_DWORD",
+        "data": 0
+      },
+      {
+        "kind": "registry",
+        "hive": "HKLM",
+        "path": "SOFTWARE\\Policies\\Microsoft\\Windows\\System",
+        "value": "EnableActivityFeed",
+        "type": "REG_DWORD",
+        "data": 0
+      },
+      {
+        "kind": "registry",
+        "hive": "HKLM",
+        "path": "SOFTWARE\\Policies\\Microsoft\\Windows\\System",
+        "value": "PublishUserActivities",
+        "type": "REG_DWORD",
+        "data": 0
+      },
+      {
+        "kind": "registry",
+        "hive": "HKLM",
+        "path": "SOFTWARE\\Policies\\Microsoft\\Windows\\WindowsCopilot",
+        "value": "TurnOffWindowsCopilot",
+        "type": "REG_DWORD",
+        "data": 1
+      },
+      {
+        "kind": "registry",
+        "hive": "HKLM",
+        "path": "SOFTWARE\\Policies\\Microsoft\\Dsh",
+        "value": "AllowNewsAndInterests",
+        "type": "REG_DWORD",
+        "data": 0
+      },
+      {
+        "kind": "registry",
+        "hive": "HKLM",
+        "path": "SOFTWARE\\Policies\\Microsoft\\Windows\\Windows Search",
+        "value": "AllowCortana",
+        "type": "REG_DWORD",
+        "data": 0
+      },
+      {
+        "kind": "registry",
+        "hive": "HKCU",
+        "path": "Software\\Microsoft\\Windows\\CurrentVersion\\Privacy",
+        "value": "TailoredExperiencesWithDiagnosticDataEnabled",
+        "type": "REG_DWORD",
+        "data": 0
+      }
+    ],
+    "description": "Telemetría al mínimo que permite la edición, sin historial de actividad, Copilot, widgets, Cortana ni experiencias personalizadas.",
+    "expected_impact": "Menos procesos y tráfico en segundo plano.",
+    "warnings": [
+      "Son directivas: Configuración mostrará «Algunas opciones las administra tu organización».",
+      "En Home y Pro la telemetría mínima real es «Requerida» (1)."
+    ],
+    "booster": false,
+    "rust_handler": "core::tweaks::registry::WINDOWS_AI_AND_FEEDS",
+    "tests": [
+      "core::tweaks::catalog::tests::roundtrip_privacy_windows_ai_and_feeds"
+    ],
+    "added_in": "0.1.0"
+  },
+  {
+    "id": "privacy.bloat.reinstall_block",
+    "name": "Bloquear la reinstalación de Edge y la sincronización de OneDrive",
+    "category": "privacy",
+    "risk": "moderate",
+    "anticheat_safe": true,
+    "anticheat_notes": "Compatible: solo Registro de la interfaz o de directivas de Windows; no toca servicios anti-cheat, drivers, arranque, seguridad del kernel ni procesos de juego.",
+    "requires": {
+      "gpu_vendor": null,
+      "hybrid_cpu": null,
+      "multi_l3": null,
+      "asymmetric_x3d": null,
+      "min_windows_build": null,
+      "desktop": null,
+      "admin": true
+    },
+    "needs_reboot": false,
+    "targets": [
+      {
+        "kind": "registry",
+        "hive": "HKLM",
+        "path": "SOFTWARE\\Microsoft\\EdgeUpdate",
+        "value": "DoNotUpdateToEdgeWithChromium",
+        "type": "REG_DWORD",
+        "data": 1
+      },
+      {
+        "kind": "registry",
+        "hive": "HKLM",
+        "path": "SOFTWARE\\Policies\\Microsoft\\Edge",
+        "value": "BackgroundModeEnabled",
+        "type": "REG_DWORD",
+        "data": 0
+      },
+      {
+        "kind": "registry",
+        "hive": "HKLM",
+        "path": "SOFTWARE\\Policies\\Microsoft\\Windows\\OneDrive",
+        "value": "DisableFileSyncNGSC",
+        "type": "REG_DWORD",
+        "data": 1
+      }
+    ],
+    "description": "Windows Update no reinstala Edge, Edge no se queda abierto en segundo plano y OneDrive deja de sincronizar.",
+    "expected_impact": "Menos procesos residentes y sin reinstalaciones sorpresa.",
+    "warnings": [
+      "Quien use OneDrive pierde la sincronización mientras esté activo."
+    ],
+    "booster": false,
+    "rust_handler": "core::tweaks::registry::BLOAT_REINSTALL_BLOCK",
+    "tests": [
+      "core::tweaks::catalog::tests::roundtrip_privacy_bloat_reinstall_block"
+    ],
+    "added_in": "0.1.0"
+  },
+  {
+    "id": "power.hibernation.disable",
+    "name": "Desactivar la hibernación",
+    "category": "power",
+    "risk": "safe",
+    "anticheat_safe": true,
+    "anticheat_notes": "Compatible: solo Registro de la interfaz o de directivas de Windows; no toca servicios anti-cheat, drivers, arranque, seguridad del kernel ni procesos de juego.",
+    "requires": {
+      "gpu_vendor": null,
+      "hybrid_cpu": null,
+      "multi_l3": null,
+      "asymmetric_x3d": null,
+      "min_windows_build": null,
+      "desktop": true,
+      "admin": true
+    },
+    "needs_reboot": true,
+    "targets": [
+      {
+        "kind": "registry",
+        "hive": "HKLM",
+        "path": "SYSTEM\\CurrentControlSet\\Control\\Power",
+        "value": "HibernateEnabled",
+        "type": "REG_DWORD",
+        "data": 0
+      }
+    ],
+    "description": "Apaga la hibernación; Windows borra hiberfil.sys al reiniciar.",
+    "expected_impact": "Recupera varios GB de disco (del tamaño de la RAM).",
+    "warnings": [
+      "También apaga el inicio rápido.",
+      "Solo en sobremesa: un portátil la usa con la batería crítica."
+    ],
+    "booster": false,
+    "rust_handler": "core::tweaks::registry::HIBERNATION_OFF",
+    "tests": [
+      "core::tweaks::catalog::tests::roundtrip_power_hibernation_disable"
+    ],
+    "added_in": "0.1.0"
+  },
+  {
+    "id": "services.legacy.disable",
+    "name": "Desactivar servicios que casi nadie usa",
+    "category": "services",
+    "risk": "moderate",
+    "anticheat_safe": true,
+    "anticheat_notes": "Servicios de Microsoft sin relación con ningún anti-cheat.",
+    "requires": {
+      "gpu_vendor": null,
+      "hybrid_cpu": null,
+      "multi_l3": null,
+      "asymmetric_x3d": null,
+      "min_windows_build": null,
+      "desktop": null,
+      "admin": true
+    },
+    "needs_reboot": false,
+    "targets": [
+      {
+        "kind": "service",
+        "name": "MapsBroker",
+        "start": "disabled"
+      },
+      {
+        "kind": "service",
+        "name": "RetailDemo",
+        "start": "disabled"
+      },
+      {
+        "kind": "service",
+        "name": "dmwappushservice",
+        "start": "disabled"
+      }
+    ],
+    "description": "Desactiva los mapas sin conexión, el modo de demostración de tienda y el enrutado de mensajes WAP.",
+    "expected_impact": "Menos servicios en segundo plano.",
+    "warnings": [
+      "Un equipo gestionado por la empresa (MDM) usa dmwappushservice."
+    ],
+    "booster": false,
+    "rust_handler": "core::tweaks::services::LEGACY",
+    "tests": [
+      "core::tweaks::catalog::tests::roundtrip_services_legacy_disable"
+    ],
+    "added_in": "0.1.0"
+  },
+  {
+    "id": "services.error_reporting.disable",
+    "name": "Desactivar el Informe de errores de Windows",
+    "category": "services",
+    "risk": "moderate",
+    "anticheat_safe": true,
+    "anticheat_notes": "Servicio de Microsoft sin relación con ningún anti-cheat.",
+    "requires": {
+      "gpu_vendor": null,
+      "hybrid_cpu": null,
+      "multi_l3": null,
+      "asymmetric_x3d": null,
+      "min_windows_build": null,
+      "desktop": null,
+      "admin": true
+    },
+    "needs_reboot": false,
+    "targets": [
+      {
+        "kind": "service",
+        "name": "WerSvc",
+        "start": "disabled"
+      }
+    ],
+    "description": "Deja de enviar a Microsoft los informes de bloqueos de aplicaciones.",
+    "expected_impact": "Un servicio menos y sin subidas de volcados tras un cierre inesperado.",
+    "warnings": [
+      "Los desarrolladores pierden los informes de errores en el Centro de opiniones."
+    ],
+    "booster": false,
+    "rust_handler": "core::tweaks::services::ERROR_REPORTING",
+    "tests": [
+      "core::tweaks::catalog::tests::roundtrip_services_error_reporting_disable"
+    ],
+    "added_in": "1.1.0"
+  },
+  {
+    "id": "ui.explorer.clean_home",
+    "name": "Explorador sin recientes ni frecuentes",
+    "category": "ui",
+    "risk": "safe",
+    "anticheat_safe": true,
+    "anticheat_notes": "Preferencia del Explorador. No toca servicios, drivers ni procesos de juego.",
+    "requires": {
+      "gpu_vendor": null,
+      "hybrid_cpu": null,
+      "multi_l3": null,
+      "asymmetric_x3d": null,
+      "min_windows_build": null,
+      "desktop": null,
+      "admin": false
+    },
+    "needs_reboot": false,
+    "targets": [
+      {
+        "kind": "registry",
+        "hive": "HKCU",
+        "path": "Software\\Microsoft\\Windows\\CurrentVersion\\Explorer",
+        "value": "ShowRecent",
+        "type": "REG_DWORD",
+        "data": 0
+      },
+      {
+        "kind": "registry",
+        "hive": "HKCU",
+        "path": "Software\\Microsoft\\Windows\\CurrentVersion\\Explorer",
+        "value": "ShowFrequent",
+        "type": "REG_DWORD",
+        "data": 0
+      }
+    ],
+    "description": "Oculta los archivos recientes y las carpetas frecuentes del Inicio del Explorador.",
+    "expected_impact": "Un Explorador más limpio y sin historial a la vista.",
+    "warnings": [],
+    "booster": false,
+    "rust_handler": "core::tweaks::registry::EXPLORER_CLEAN_HOME",
+    "tests": [
+      "core::tweaks::catalog::tests::roundtrip_ui_explorer_clean_home"
+    ],
+    "added_in": "1.1.0"
+  },
+  {
+    "id": "privacy.search.bing_off",
+    "name": "Búsqueda de Inicio sin Bing",
+    "category": "privacy",
+    "risk": "safe",
+    "anticheat_safe": true,
+    "anticheat_notes": "Preferencia de la búsqueda. No toca servicios, drivers ni procesos de juego.",
+    "requires": {
+      "gpu_vendor": null,
+      "hybrid_cpu": null,
+      "multi_l3": null,
+      "asymmetric_x3d": null,
+      "min_windows_build": null,
+      "desktop": null,
+      "admin": false
+    },
+    "needs_reboot": false,
+    "targets": [
+      {
+        "kind": "registry",
+        "hive": "HKCU",
+        "path": "Software\\Microsoft\\Windows\\CurrentVersion\\Search",
+        "value": "BingSearchEnabled",
+        "type": "REG_DWORD",
+        "data": 0
+      }
+    ],
+    "description": "La búsqueda del menú Inicio solo busca en el equipo, sin resultados web de Bing.",
+    "expected_impact": "Búsquedas más rápidas y sin enviar lo que escribes.",
+    "warnings": [],
+    "booster": false,
+    "rust_handler": "core::tweaks::registry::SEARCH_BING_OFF",
+    "tests": [
+      "core::tweaks::catalog::tests::roundtrip_privacy_search_bing_off"
+    ],
+    "added_in": "1.1.0"
+  },
+  {
+    "id": "ui.accent.kael_violet",
+    "name": "Color de énfasis morado de KaelOS",
+    "category": "ui",
+    "risk": "safe",
+    "anticheat_safe": true,
+    "anticheat_notes": "Preferencia de color de la sesión. No toca servicios, drivers ni procesos de juego.",
+    "requires": {
+      "gpu_vendor": null,
+      "hybrid_cpu": null,
+      "multi_l3": null,
+      "asymmetric_x3d": null,
+      "min_windows_build": null,
+      "desktop": null,
+      "admin": false
+    },
+    "needs_reboot": true,
+    "targets": [
+      {
+        "kind": "registry",
+        "hive": "HKCU",
+        "path": "Control Panel\\Desktop",
+        "value": "AutoColorization",
+        "type": "REG_DWORD",
+        "data": 0
+      },
+      {
+        "kind": "registry",
+        "hive": "HKCU",
+        "path": "Software\\Microsoft\\Windows\\CurrentVersion\\Explorer\\Accent",
+        "value": "AccentPalette",
+        "type": "REG_BINARY",
+        "data": "EB E3 FD 00 C9 B3 FB 00 AA 87 F8 00 8B 5C F6 00 62 22 F3 00 46 0B CC 00 36 09 9C 00 2C 07 7F 00"
+      },
+      {
+        "kind": "registry",
+        "hive": "HKCU",
+        "path": "Software\\Microsoft\\Windows\\CurrentVersion\\Explorer\\Accent",
+        "value": "AccentColorMenu",
+        "type": "REG_DWORD",
+        "data": 4294335627
+      },
+      {
+        "kind": "registry",
+        "hive": "HKCU",
+        "path": "Software\\Microsoft\\Windows\\CurrentVersion\\Explorer\\Accent",
+        "value": "StartColorMenu",
+        "type": "REG_DWORD",
+        "data": 4294124130
+      },
+      {
+        "kind": "registry",
+        "hive": "HKCU",
+        "path": "Software\\Microsoft\\Windows\\DWM",
+        "value": "AccentColor",
+        "type": "REG_DWORD",
+        "data": 4294335627
+      },
+      {
+        "kind": "registry",
+        "hive": "HKCU",
+        "path": "Software\\Microsoft\\Windows\\DWM",
+        "value": "ColorizationColor",
+        "type": "REG_DWORD",
+        "data": 3297467638
+      }
+    ],
+    "description": "Pone el color de énfasis de Windows en el morado de KaelOS (#8B5CF6) y deja de tomarlo del fondo.",
+    "expected_impact": "Inicio, controles y selecciones de Windows con el mismo morado que la app. Surte efecto al volver a iniciar sesión.",
+    "warnings": [],
+    "booster": false,
+    "rust_handler": "core::tweaks::registry::ACCENT_KAEL",
+    "tests": [
+      "core::tweaks::catalog::tests::roundtrip_ui_accent_kael_violet"
+    ],
+    "added_in": "1.2.0"
+  },
+  {
+    "id": "ui.shell.kael_shell",
+    "name": "Shell de KaelOS (barra superior y centro de control)",
+    "category": "ui",
+    "risk": "moderate",
+    "anticheat_safe": true,
+    "anticheat_notes": "Programa propio sin elevar, sin inyección y sin ganchos de teclado ni de eventos. Por sí solo no toca otras ventanas ni la barra de tareas de Windows (eso es el ajuste del dock), y se oculta con cualquier ventana a pantalla completa.",
+    "requires": {
+      "gpu_vendor": null,
+      "hybrid_cpu": null,
+      "multi_l3": null,
+      "asymmetric_x3d": null,
+      "min_windows_build": 22000,
+      "desktop": null,
+      "admin": false
+    },
+    "needs_reboot": true,
+    "targets": [
+      {
+        "kind": "registry",
+        "hive": "HKCU",
+        "path": "Software\\Microsoft\\Windows\\CurrentVersion\\Run",
+        "value": "KaelShell",
+        "type": "REG_SZ",
+        "data": "\"C:\\Program Files\\KaelOS\\kael_shell.exe\""
+      }
+    ],
+    "description": "Arranca kael_shell.exe al iniciar sesión: barra superior con la ventana activa, reloj con calendario, CPU, RAM, red y volumen, y un centro de control (volumen, brillo, captura con Snapt y accesos rápidos) que se abre desde el emblema. Ctrl+Alt+K lleva el teclado a la barra y F6 al dock; Narrador los lee. El Inicio, Alt+Tab y la tecla Windows siguen siendo los nativos; la barra de tareas también, salvo que actives el dock.",
+    "expected_impact": "Escritorio con el aspecto de KaelOS. Unos 10 MB de memoria al arrancar y hasta ~35 MB tras usar mucho el centro de control, sin crecer después; ~0 % de CPU en reposo. Surte efecto al volver a iniciar sesión; al quitarlo, el shell se cierra al momento.",
+    "warnings": [
+      "Necesita kael_shell.exe en C:\\Program Files\\KaelOS (lo instala el Playbook)."
+    ],
+    "booster": false,
+    "rust_handler": "core::tweaks::registry::KAEL_SHELL",
+    "tests": [
+      "core::tweaks::catalog::tests::roundtrip_ui_shell_kael_shell"
+    ],
+    "added_in": "1.2.0"
+  },
+  {
+    "id": "ui.shell.dock",
+    "name": "Dock de KaelOS en lugar de la barra de tareas",
+    "category": "ui",
+    "risk": "moderate",
+    "anticheat_safe": true,
+    "anticheat_notes": "Programa propio sin elevar, sin inyección ni ganchos. No abre el proceso de ninguna app: a sus ventanas solo les envía las órdenes de su menú (minimizar, restaurar, cerrar) cuando pulsas. Se oculta con cualquier ventana a pantalla completa. Diseñado para no interferir; sin validar en juego.",
+    "requires": {
+      "gpu_vendor": null,
+      "hybrid_cpu": null,
+      "multi_l3": null,
+      "asymmetric_x3d": null,
+      "min_windows_build": 22000,
+      "desktop": null,
+      "admin": false
+    },
+    "needs_reboot": false,
+    "targets": [
+      {
+        "kind": "registry",
+        "hive": "HKCU",
+        "path": "Software\\KaelOS\\Shell",
+        "value": "Dock",
+        "type": "REG_DWORD",
+        "data": 1
+      }
+    ],
+    "description": "Muestra abajo un dock con Vivaldi, Spotifast, Yapfast y rustyfiles y el resto de apps abiertas, y oculta la barra de tareas de Windows mientras está abierto. También controla las ventanas de administrador. El Inicio se abre con la tecla Windows.",
+    "expected_impact": "Cambia el aspecto del escritorio, no el rendimiento. Surte efecto al momento; al quitarlo vuelve la barra de Windows.",
+    "warnings": [
+      "Necesita el shell de KaelOS en marcha.",
+      "Con la barra de Windows oculta no se ven los iconos junto al reloj (bandeja): salen con «Mostrar barra de Windows», en el centro de control.",
+      "Con varias pantallas, el dock sale solo en la principal. Para tenerlo en todas: Configuración > Personalización > Barra de tareas > Comportamientos > «Mostrar mi barra de tareas en todas las pantallas».",
+      "Si el shell se cierra de golpe, la barra de Windows vuelve al abrirlo otra vez o al iniciar sesión."
+    ],
+    "booster": false,
+    "rust_handler": "core::tweaks::registry::SHELL_DOCK",
+    "tests": [
+      "core::tweaks::catalog::tests::roundtrip_ui_shell_dock"
+    ],
+    "added_in": "1.2.0"
+  },
+  {
+    "id": "ui.start.clean",
+    "name": "Inicio con el tema de KaelOS",
+    "category": "ui",
+    "risk": "safe",
+    "anticheat_safe": true,
+    "anticheat_notes": "Solo valores de apariencia de Inicio en el Registro; no toca procesos, servicios ni drivers.",
+    "requires": {
+      "gpu_vendor": null,
+      "hybrid_cpu": null,
+      "multi_l3": null,
+      "asymmetric_x3d": null,
+      "min_windows_build": 22000,
+      "desktop": null,
+      "admin": true
+    },
+    "needs_reboot": true,
+    "targets": [
+      {
+        "kind": "registry",
+        "hive": "HKCU",
+        "path": "Software\\Microsoft\\Windows\\CurrentVersion\\Themes\\Personalize",
+        "value": "EnableTransparency",
+        "type": "REG_DWORD",
+        "data": 1
+      },
+      {
+        "kind": "registry",
+        "hive": "HKCU",
+        "path": "Software\\Microsoft\\Windows\\CurrentVersion\\Themes\\Personalize",
+        "value": "ColorPrevalence",
+        "type": "REG_DWORD",
+        "data": 1
+      },
+      {
+        "kind": "registry",
+        "hive": "HKCU",
+        "path": "Software\\Microsoft\\Windows\\CurrentVersion\\Explorer\\Advanced",
+        "value": "Start_AccountNotifications",
+        "type": "REG_DWORD",
+        "data": 0
+      },
+      {
+        "kind": "registry",
+        "hive": "HKLM",
+        "path": "SOFTWARE\\Policies\\Microsoft\\Windows\\Explorer",
+        "value": "HideRecommendedSection",
+        "type": "REG_DWORD",
+        "data": 1
+      }
+    ],
+    "description": "Transparencia de Windows activada, acento morado en Inicio y en la barra, sin la sección «Recomendado» de Inicio y sin avisos de la cuenta Microsoft en Inicio.",
+    "expected_impact": "Solo aspecto: el Inicio nativo encaja con el tema de KaelOS. Surte efecto al volver a iniciar sesión.",
+    "warnings": [
+      "La directiva «Ocultar Recomendado» solo la respetan algunas ediciones y versiones de Windows 11; si no, la sección sigue (vacía, porque KaelOS ya apaga recientes y sugerencias)."
+    ],
+    "booster": false,
+    "rust_handler": "core::tweaks::registry::START_CLEAN",
+    "tests": [
+      "core::tweaks::catalog::tests::roundtrip_ui_start_clean"
+    ],
+    "added_in": "1.2.0"
+  },
+  {
+    "id": "ui.wallpaper.kaelos_4k",
+    "name": "Fondos 4K sin pixelar",
+    "category": "ui",
+    "risk": "safe",
+    "anticheat_safe": true,
+    "anticheat_notes": "Solo la calidad de importación del fondo y la imagen de la pantalla de bloqueo en el Registro; no toca procesos, servicios ni drivers.",
+    "requires": {
+      "gpu_vendor": null,
+      "hybrid_cpu": null,
+      "multi_l3": null,
+      "asymmetric_x3d": null,
+      "min_windows_build": null,
+      "desktop": null,
+      "admin": true
+    },
+    "needs_reboot": false,
+    "targets": [
+      {
+        "kind": "registry",
+        "hive": "HKCU",
+        "path": "Control Panel\\Desktop",
+        "value": "JPEGImportQuality",
+        "type": "REG_DWORD",
+        "data": 100
+      },
+      {
+        "kind": "registry",
+        "hive": "HKLM",
+        "path": "SOFTWARE\\Microsoft\\Windows\\CurrentVersion\\PersonalizationCSP",
+        "value": "LockScreenImagePath",
+        "type": "REG_SZ",
+        "data": "C:\\Program Files\\KaelOS\\wallpapers\\kaelos_lockscreen_4k.png"
+      },
+      {
+        "kind": "registry",
+        "hive": "HKLM",
+        "path": "SOFTWARE\\Microsoft\\Windows\\CurrentVersion\\PersonalizationCSP",
+        "value": "LockScreenImageUrl",
+        "type": "REG_SZ",
+        "data": "C:\\Program Files\\KaelOS\\wallpapers\\kaelos_lockscreen_4k.png"
+      },
+      {
+        "kind": "registry",
+        "hive": "HKLM",
+        "path": "SOFTWARE\\Microsoft\\Windows\\CurrentVersion\\PersonalizationCSP",
+        "value": "LockScreenImageStatus",
+        "type": "REG_DWORD",
+        "data": 1
+      }
+    ],
+    "description": "Windows recomprime el fondo de escritorio a JPEG al 85 %; este ajuste lo sube al 100 % para que el fondo 4K de KaelOS se vea nítido, y pone su fondo 4K en la pantalla de bloqueo.",
+    "expected_impact": "Solo aspecto: fondo y pantalla de bloqueo sin bandas ni pixelado. La calidad cuenta la próxima vez que se aplique un fondo.",
+    "warnings": [
+      "La imagen de bloqueo la instala el Playbook en C:\\Program Files\\KaelOS\\wallpapers; sin ella Windows muestra su pantalla de bloqueo de serie.",
+      "La pantalla de bloqueo pasa a estar administrada: Configuración no deja cambiarla mientras el ajuste esté activo."
+    ],
+    "booster": false,
+    "rust_handler": "core::tweaks::registry::WALLPAPER_4K",
+    "tests": [
+      "core::tweaks::catalog::tests::roundtrip_ui_wallpaper_kaelos_4k"
+    ],
+    "added_in": "1.2.0"
+  }
+]
