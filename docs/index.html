@@ -1,0 +1,368 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>KaelOS: un Windows 11 más limpio</title>
+<meta name="description" content="Guía para instalar KaelOS en un Windows 11 recién instalado: descarga, comprobación del archivo y cómo deshacer cada ajuste.">
+<meta name="theme-color" content="#0a0b0e">
+<meta property="og:type" content="website">
+<meta property="og:title" content="KaelOS">
+<meta property="og:description" content="Un Windows 11 más limpio para jugar y para el día a día, en el que cada ajuste se puede deshacer.">
+<meta property="og:url" content="https://bussy727.github.io/KaelOS/">
+<meta property="og:image" content="https://bussy727.github.io/KaelOS/escritorio.webp">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="logo.svg">
+<style>
+/* Colores de la barra y el dock de KaelOS (crates/kael_shell/src/canvas.rs). */
+:root{
+  --base:#0a0b0e; --pill:#111318; --panel:#12131a; --tile:#1a1d24; --hover:#22262f;
+  --border:#1e222b; --border-2:#363e52; --text:#e6e8ee; --muted:#9aa1ae;
+  --violet:#8b5cf6; --violet-soft:#b9a3fb; --violet-deep:#6d28d9;
+  --ok:#34d36f; --warn:#f59e0b; --bad:#f87171;
+  --sans:"Segoe UI Variable Display","Segoe UI",system-ui,sans-serif;
+  --body:"Segoe UI Variable Text","Segoe UI",system-ui,sans-serif;
+  --mono:"JetBrains Mono","Cascadia Mono",Consolas,ui-monospace,monospace;
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth;scroll-padding-top:84px;background:var(--base);color-scheme:dark}
+body{margin:0;color:var(--text);font:17px/1.6 var(--body);padding-bottom:120px}
+body::before{content:"";position:fixed;inset:0;z-index:-1;background:url(fondo.webp) center/cover;opacity:.7}
+a{color:var(--violet-soft);text-underline-offset:3px}
+:focus-visible{outline:2px solid var(--violet-soft);outline-offset:3px;border-radius:6px}
+img{display:block;max-width:100%;height:auto}
+code{font:.88em var(--mono);background:var(--tile);border-radius:5px;padding:.12em .4em;overflow-wrap:anywhere}
+.oculto{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+
+/* Barra superior */
+.barra{position:fixed;inset:8px 8px auto;z-index:2;display:grid;grid-template-columns:1fr auto 1fr;pointer-events:none}
+.capsula{pointer-events:auto;justify-self:start;display:flex;align-items:center;gap:10px;height:34px;padding:0 14px;
+  background:var(--pill);border:1px solid var(--border);border-radius:17px;color:var(--text);font-size:14px;text-decoration:none;white-space:nowrap}
+.capsula:last-child{justify-self:end}
+a.capsula:hover{background:var(--hover);border-color:var(--border-2)}
+.capsula img{width:18px;height:18px}
+.capsula time{font:600 14px var(--mono)}
+.capsula time + time{font-weight:400;font-size:13px;color:var(--muted)}
+
+/* Dock */
+.dock{position:fixed;left:50%;bottom:14px;z-index:2;translate:-50% 0;display:flex;gap:4px;padding:6px;
+  background:var(--pill);border:1px solid var(--border);border-radius:16px}
+.dock a{position:relative;display:grid;justify-items:center;padding:4px 6px 10px;border-radius:11px;color:var(--text);text-decoration:none}
+.dock a:hover{background:var(--tile)}
+.dock svg,.dock img{width:36px;height:36px;padding:8px;border-radius:9px;background:var(--tile);border:1px solid var(--border-2);
+  fill:none;stroke:url(#trazo);stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.dock img{padding:5px}
+.dock a::after{content:"";position:absolute;bottom:3px;width:5px;height:3px;border-radius:2px;background:var(--border-2);transition:width .18s}
+.dock a[aria-current]::after{width:18px;background:var(--violet)}
+.dock span{position:absolute;bottom:calc(100% + 12px);padding:4px 10px;border-radius:8px;background:var(--panel);border:1px solid var(--border-2);
+  font-size:13px;white-space:nowrap;opacity:0;pointer-events:none;transition:opacity .12s}
+.dock a:hover span,.dock a:focus-visible span{opacity:1}
+
+@media (prefers-reduced-motion:no-preference){
+  .barra{animation:baja .5s cubic-bezier(.2,.8,.2,1) both}
+  .dock{animation:sube .5s .12s cubic-bezier(.2,.8,.2,1) both}
+  @keyframes baja{from{transform:translateY(-56px)}}
+  @keyframes sube{from{transform:translateY(90px)}}
+}
+@media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}.dock *{transition:none}}
+
+/* Contenido */
+main,footer{width:min(1040px,100% - 40px);margin-inline:auto}
+h1,h2,h3{font-family:var(--sans);text-wrap:balance;margin:0}
+h1{font-size:clamp(44px,8.2vw,92px);line-height:1;letter-spacing:-.035em;font-weight:650;max-width:14ch}
+h2{font-size:clamp(30px,4.4vw,46px);line-height:1.1;letter-spacing:-.025em;font-weight:650}
+h3{font-size:21px;line-height:1.3;font-weight:600}
+p{margin:0;max-width:66ch}
+.lead{margin-top:26px;font-size:20px;line-height:1.5;color:#c3c8d2;max-width:56ch}
+.inicio{padding-top:clamp(110px,19vh,190px)}
+.seccion{margin-top:clamp(90px,13vw,150px)}
+.seccion > h2 + p{margin-top:16px;color:var(--muted)}
+.acciones{display:flex;flex-wrap:wrap;align-items:center;gap:14px 22px;margin-top:34px}
+.boton{display:inline-block;padding:13px 24px;border-radius:12px;background:var(--violet-deep);color:#fff;font-weight:600;text-decoration:none}
+.boton:hover{background:#7c3aed}
+.acciones small{font-size:15px;color:var(--muted)}
+.escritorio{margin:clamp(48px,7vw,84px) 0 0;border:1px solid var(--border-2);border-radius:14px;overflow:hidden;background:var(--pill)}
+.escritorio > *{display:block;width:100%;aspect-ratio:16/9}
+
+.fuera{list-style:none;display:flex;flex-wrap:wrap;gap:4px 26px;margin:20px 0 18px;padding:0;
+  font:600 clamp(24px,3.5vw,38px)/1.35 var(--sans);letter-spacing:-.02em;color:var(--muted);
+  text-decoration:line-through 3px #ef4444}
+.bloque{margin-top:60px}
+.bloque > p{margin-top:8px;color:var(--muted)}
+summary{cursor:pointer;color:var(--violet-soft);width:fit-content}
+details p{margin-top:10px;color:var(--muted)}
+.apps{list-style:none;display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:18px 24px;margin:26px 0;padding:0}
+.apps li{display:grid;grid-template-columns:48px 1fr;column-gap:14px;align-items:center;line-height:1.3}
+.apps img{width:48px;height:48px;grid-row:span 2}
+.apps b{font-weight:600;align-self:end}
+.apps small{font-size:14.5px;color:var(--muted);align-self:start}
+
+/* Instalación */
+.ventana{margin-top:36px;background:var(--panel);border:1px solid var(--border-2);border-radius:14px}
+.antes{display:grid;grid-template-columns:28px 1fr;gap:4px 16px;padding:26px clamp(20px,4vw,40px);border-bottom:1px solid var(--border-2)}
+.antes svg{width:26px;height:26px;fill:none;stroke:var(--warn);stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.antes ul{grid-column:2;margin:8px 0 0;padding-left:18px;color:#c3c8d2}
+.antes li{margin-top:6px;max-width:70ch}
+.pasos{list-style:none;counter-reset:paso;margin:0;padding:0}
+.pasos > li{counter-increment:paso;display:grid;grid-template-columns:clamp(44px,8vw,92px) minmax(0,1fr);padding:32px clamp(20px,4vw,40px)}
+.pasos > li + li{border-top:1px solid var(--border)}
+.pasos > li::before{content:counter(paso);font:650 clamp(34px,5vw,54px)/.9 var(--sans);letter-spacing:-.04em;color:var(--violet)}
+.pasos p{margin-top:8px;color:#c3c8d2}
+.pasos .acciones{margin-top:18px}
+.pasos .boton.segundo{background:var(--tile);border:1px solid var(--border-2);padding:12px 23px}
+.pasos .boton.segundo:hover{background:var(--hover)}
+.soltar{display:block;margin-top:18px;padding:26px 22px;border:2px dashed var(--border-2);border-radius:12px;background:var(--base);cursor:pointer}
+.soltar:hover,.soltar.encima{border-color:var(--violet)}
+.soltar:focus-within{outline:2px solid var(--violet-soft);outline-offset:3px}
+.soltar u{color:var(--violet-soft);text-underline-offset:3px}
+#resultado{display:block;margin-top:14px;overflow-wrap:anywhere}
+#resultado:empty{display:none}
+#resultado[data-estado=bien]{color:var(--ok)}
+#resultado[data-estado=mal]{color:var(--bad)}
+
+/* Deshacer */
+.deshacer{display:grid;grid-template-columns:1fr 1.15fr;gap:clamp(28px,5vw,60px);align-items:center;margin-top:36px}
+.deshacer dl{margin:0}
+.deshacer dt{font:600 21px/1.3 var(--sans)}
+.deshacer dd{margin:6px 0 26px;color:#c3c8d2}
+.deshacer img{border:1px solid var(--border-2);border-radius:12px}
+.nota{margin-top:30px;color:var(--muted)}
+
+footer{margin-top:clamp(90px,13vw,150px);padding-top:26px;border-top:1px solid var(--border-2);font-size:15px;color:var(--muted)}
+footer nav{display:flex;flex-wrap:wrap;gap:8px 24px;margin-bottom:14px}
+
+@media (max-width:760px){
+  .capsula time + time{display:none}
+  .deshacer{grid-template-columns:1fr}
+}
+/* Sin ratón no hay globos: el nombre va debajo del icono. */
+@media (hover:none),(max-width:560px){
+  .dock a{padding-inline:8px;min-width:68px}
+  .dock span{position:static;opacity:1;margin-top:3px;padding:0;background:none;border:0;font-size:12px}
+}
+@media (max-width:440px){
+  .pasos > li{grid-template-columns:1fr;row-gap:12px}
+  .antes{grid-template-columns:1fr}
+  .antes ul{grid-column:1}
+}
+</style>
+</head>
+<body>
+<svg class="oculto" aria-hidden="true"><linearGradient id="trazo" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#38bdf8"/><stop offset="1" stop-color="#8b5cf6"/></linearGradient></svg>
+
+<header class="barra">
+  <a class="capsula" href="#inicio"><img src="logo.svg" alt="KaelOS"><span id="titulo">Inicio</span></a>
+  <div class="capsula"><time id="hora"></time><time id="fecha"></time></div>
+  <a class="capsula" href="https://github.com/Bussy727/KaelOS">GitHub</a>
+</header>
+
+<nav class="dock" aria-label="Secciones">
+  <a href="#inicio" aria-current="true"><img src="logo.svg" alt=""><span>Inicio</span></a>
+  <a href="#cambios"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h9m5 0h2M4 17h2m5 0h9"/><circle cx="15.5" cy="7" r="2.5"/><circle cx="8.5" cy="17" r="2.5"/></svg><span>Cambios</span></a>
+  <a href="#instalar"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v12m0 0 4.5-4.5M12 15l-4.5-4.5M4 20h16"/></svg><span>Instalar</span></a>
+  <a href="#deshacer"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 14 4 9l5-5"/><path d="M4 9h10a6 6 0 0 1 0 12h-3"/></svg><span>Deshacer</span></a>
+</nav>
+
+<main>
+  <section class="inicio" id="inicio" data-titulo="Inicio">
+    <h1>Un Windows&nbsp;11 más limpio</h1>
+    <p class="lead">KaelOS quita lo que nadie pidió, instala aplicaciones ligeras y pone su propia barra y su propio dock. Antes de cambiar un ajuste guarda el valor original, así que cada uno se puede deshacer.</p>
+    <div class="acciones">
+      <a class="boton" href="#instalar">Instalar KaelOS</a>
+      <small id="version">Gratis y de código abierto</small>
+    </div>
+    <figure class="escritorio" id="video">
+      <img src="escritorio.webp" width="1600" height="900" alt="El escritorio de KaelOS, con la barra arriba, el dock abajo y KaelOS Manager abierto sobre una aurora.">
+    </figure>
+  </section>
+
+  <section class="seccion" id="cambios" data-titulo="Cambios">
+    <h2>Qué cambia en tu PC</h2>
+    <p>Al terminar tendrás 49 ajustes aplicados. KaelOS Manager, el centro de control, reúne los 61 disponibles.</p>
+
+    <div class="bloque">
+      <h3>Se va</h3>
+      <ul class="fuera"><li>Edge</li><li>OneDrive</li><li>Copilot</li><li>Teams</li><li>Widgets</li><li>Outlook</li><li>Clipchamp</li><li>Cámara</li><li>Recortes</li><li>Solitario</li></ul>
+      <details>
+        <summary>Ver el resto de lo que quita</summary>
+        <p>Alarmas y reloj, Asistencia rápida, Bing, Centro de opiniones, Consejos, Contactos, Correo y Calendario, Cortana, Dev Home, Disney+, Family Safety, Game Assist, Grabadora de voz, Mapas, Noticias, Obtener ayuda, Office Hub, OneNote, Películas y TV, Power Automate, Reproductor multimedia, Skype, Sticky Notes, Tiempo, To Do, Vincular teléfono, Vínculo móvil, Visor 3D y Xbox Console Companion.</p>
+      </details>
+    </div>
+
+    <div class="bloque">
+      <h3>Llega</h3>
+      <ul class="apps">
+        <li><img src="apps/vivaldi.webp" alt=""><b>Vivaldi</b><small>Navegador</small></li>
+        <li><img src="apps/spotifast.webp" alt=""><b>Spotifast</b><small>Música, en lugar de Spotify</small></li>
+        <li><img src="apps/yapfast.webp" alt=""><b>Yapfast</b><small>Chat, en lugar de Discord</small></li>
+        <li><img src="apps/rustyfiles.webp" alt=""><b>rustyfiles</b><small>Carpetas y archivos</small></li>
+        <li><img src="apps/everything.webp" alt=""><b>Everything</b><small>Buscar archivos</small></li>
+        <li><img src="apps/snapt.webp" alt=""><b>Snapt</b><small>Capturas de pantalla</small></li>
+        <li><img src="apps/mpc-hc.webp" alt=""><b>MPC-HC</b><small>Vídeo y audio</small></li>
+        <li><img src="apps/jpegview.webp" alt=""><b>JPEGView</b><small>Imágenes</small></li>
+        <li><img src="apps/notepad3.webp" alt=""><b>Notepad3</b><small>Texto</small></li>
+        <li><img src="apps/7zip.webp" alt=""><b>7-Zip</b><small>Archivos comprimidos</small></li>
+        <li><img src="apps/bcuninstaller.webp" alt=""><b>BCUninstaller</b><small>Desinstalar programas</small></li>
+      </ul>
+      <p>También SumatraPDF para los PDF, y lo que piden muchos juegos: Visual C++, .NET 8 y 9 y DirectX.</p>
+    </div>
+
+    <div class="bloque">
+      <h3>No se toca</h3>
+      <p>Microsoft Defender, TPM, Arranque seguro, VBS y HVCI, los servicios de los anti-cheats y los archivos de arranque siguen como estaban. KaelOS tampoco envía datos: no tiene telemetría, cuentas ni servidores.</p>
+    </div>
+  </section>
+
+  <section class="seccion" id="instalar" data-titulo="Instalar">
+    <h2>Instalar KaelOS</h2>
+    <p>Abre esta página en el móvil para seguirla: el PC se reinicia durante el proceso.</p>
+
+    <div class="ventana">
+      <div class="antes">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 9v4m0 4h.01M10.3 3.9 2.4 17.5A2 2 0 0 0 4.1 20.5h15.8a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0z"/></svg>
+        <h3>Antes de empezar</h3>
+        <ul>
+          <li><b>Instálalo solo en un Windows 11 recién instalado.</b> En uno que ya usas también borra los accesos directos del escritorio y vacía Inicio y la barra de tareas.</li>
+          <li><b>Las aplicaciones que quita no vuelven solas.</b> Se reinstalan desde Microsoft Store.</li>
+          <li><b>Todavía no se ha probado con anti-cheats.</b> Está diseñado para no interferir con Vanguard, FACEIT, Easy Anti-Cheat y BattlEye, pero sin garantía.</li>
+          <li><b>Los programas no están firmados.</b> SmartScreen puede avisar y Smart App Control, bloquearlos.</li>
+        </ul>
+      </div>
+
+      <ol class="pasos">
+        <li><div>
+          <h3>Prepara Windows</h3>
+          <p>Guarda tus archivos fuera del PC, haz una <a href="https://www.microsoft.com/software-download/windows11">instalación limpia de Windows 11</a> y termina todas las actualizaciones. Déjalo enchufado y con Internet.</p>
+          <p>Pulsa <code>Win + R</code> y escribe <code>winver</code>: la compilación tiene que ser 22631, 26100, 26200 o 26300.</p>
+        </div></li>
+        <li><div>
+          <h3>Descarga los dos archivos</h3>
+          <p>KaelOS es un <i>Playbook</i>: un archivo <code>.apbx</code> que se abre con AME Wizard, un programa gratuito de otros autores.</p>
+          <div class="acciones">
+            <a class="boton" id="descarga" href="https://github.com/Bussy727/KaelOS/releases">Descargar KaelOS</a>
+            <a class="boton segundo" href="https://ameliorated.io/">Ir a la web de AME Wizard</a>
+          </div>
+        </div></li>
+        <li><div>
+          <h3>Comprueba que es el original</h3>
+          <p>La página compara tu archivo con el publicado en GitHub. Lo hace tu navegador: no se sube a ningún sitio.</p>
+          <label class="soltar" id="soltar">
+            <input class="oculto" type="file" id="archivo" accept=".apbx">
+            Arrastra aquí el archivo <code>.apbx</code> o <u>elígelo</u>
+            <output id="resultado" for="archivo"></output>
+          </label>
+        </div></li>
+        <li><div>
+          <h3>Aplícalo</h3>
+          <p>Abre AME Wizard, arrastra el <code>.apbx</code> a su ventana y sigue los pasos. Tarda unos 25 minutos y el equipo se reinicia al terminar: no lo apagues.</p>
+        </div></li>
+        <li><div>
+          <h3>Elige tus aplicaciones predeterminadas</h3>
+          <p>Windows no deja que un programa lo haga por ti. Ejecuta <code>C:\KaelOS_Tools\<wbr>Elegir_Apps_Predeterminadas.ps1</code> con clic derecho y «Ejecutar con PowerShell».</p>
+          <p>Si algo falló, verás un archivo «Avisos de KaelOS» en el escritorio con lo que faltó.</p>
+        </div></li>
+      </ol>
+    </div>
+  </section>
+
+  <section class="seccion" id="deshacer" data-titulo="Deshacer">
+    <h2>Si algo no te convence, deshazlo</h2>
+    <div class="deshacer">
+      <dl>
+        <dt>Un ajuste</dt>
+        <dd>Apaga su interruptor en KaelOS Manager.</dd>
+        <dt>Todos los ajustes</dt>
+        <dd>Ejecuta <code>C:\KaelOS_Tools\<wbr>Mantenimiento\<wbr>Restaurar_Todo.ps1</code>.</dd>
+        <dt>Todo el equipo</dt>
+        <dd>Vuelve al punto de restauración «KaelOS - antes del Playbook».</dd>
+      </dl>
+      <img src="manager.webp" width="1280" height="800" loading="lazy" alt="Pantalla de inicio de KaelOS Manager, con el estado del equipo y el uso de CPU, RAM y GPU.">
+    </div>
+    <p class="nota">En <code>C:\KaelOS_Tools\LEEME.txt</code> está lo que ningún script puede deshacer.</p>
+  </section>
+</main>
+
+<footer>
+  <nav aria-label="Enlaces">
+    <a href="https://github.com/Bussy727/KaelOS">Código en GitHub</a>
+    <a href="https://github.com/Bussy727/KaelOS/issues">Avisar de un fallo</a>
+    <a href="https://github.com/Bussy727/KaelOS/blob/master/CHANGELOG.md">Cambios de cada versión</a>
+    <a href="https://github.com/Bussy727/KaelOS/blob/master/LICENSE">Licencia MIT</a>
+  </nav>
+  <p>KaelOS no está asociado a Microsoft, a AME Wizard ni a los autores de las aplicaciones que instala. Los nombres e iconos son de sus dueños.</p>
+</footer>
+
+<script>
+const $ = (id) => document.getElementById(id);
+
+function ponerHora() {
+  const d = new Date();
+  $("hora").textContent = d.toLocaleTimeString("es-ES", { hour: "2-digit", minute: "2-digit" });
+  $("fecha").textContent = d.toLocaleDateString("es-ES", { weekday: "short", day: "numeric", month: "short" }).replace(",", "");
+}
+ponerHora();
+setInterval(ponerHora, 1000);
+
+// La cápsula del título y el dock señalan la sección que se está leyendo.
+const vista = new IntersectionObserver((cambios) => {
+  for (const { isIntersecting, target } of cambios) {
+    if (!isIntersecting) continue;
+    $("titulo").textContent = target.dataset.titulo;
+    document.querySelector(".dock [aria-current]").removeAttribute("aria-current");
+    document.querySelector(`.dock [href="#${target.id}"]`).setAttribute("aria-current", "true");
+  }
+}, { rootMargin: "-45% 0px -54% 0px" });
+document.querySelectorAll("section[id]").forEach((s) => vista.observe(s));
+
+// Última versión publicada, también si es beta. Si GitHub no responde, el botón sigue llevando a Releases.
+const publicado = fetch("https://api.github.com/repos/Bussy727/KaelOS/releases?per_page=10")
+  .then((r) => (r.ok ? r.json() : []))
+  .then((lista) => lista.flatMap((r) => r.assets).find((a) => a.name.endsWith(".apbx")))
+  .catch(() => undefined);
+publicado.then((a) => {
+  if (!a) return;
+  const version = a.name.replace(/^KaelOS-|\.apbx$/g, "");
+  $("descarga").href = a.browser_download_url;
+  $("descarga").textContent = `Descargar KaelOS ${version} (${Math.round(a.size / 1048576)} MB)`;
+  $("version").textContent = `Versión ${version}, gratis y de código abierto`;
+});
+
+function decir(estado, texto) {
+  $("resultado").dataset.estado = estado;
+  $("resultado").textContent = texto;
+}
+
+async function comprobar(archivo) {
+  if (!archivo) return;
+  decir("", `Comprobando ${archivo.name}…`);
+  const oficial = await publicado;
+  const distinto = () => decir("mal", `✕ ${archivo.name} no coincide con el publicado en GitHub. Bórralo y descárgalo otra vez.`);
+  // El tamaño descarta sin leer en memoria un archivo enorme que no es.
+  if (oficial && archivo.size !== oficial.size) return distinto();
+  try {
+    const bytes = new Uint8Array(await crypto.subtle.digest("SHA-256", await archivo.arrayBuffer()));
+    const hash = Array.from(bytes, (b) => b.toString(16).padStart(2, "0")).join("");
+    if (!oficial?.digest) decir("", `No se ha podido consultar GitHub. El SHA-256 de tu archivo es ${hash}: compáralo con el de SHA256SUMS, en la página de descargas.`);
+    else if (oficial.digest === "sha256:" + hash) decir("bien", `✓ ${archivo.name} es el original. Ya puedes abrirlo con AME Wizard.`);
+    else distinto();
+  } catch {
+    decir("mal", `✕ No se ha podido leer ${archivo.name}. Cierra AME Wizard si lo tiene abierto y vuelve a intentarlo.`);
+  }
+}
+$("archivo").addEventListener("change", (e) => {
+  comprobar(e.target.files[0]);
+  e.target.value = ""; // para poder elegir otra vez el mismo archivo
+});
+// Vale soltarlo en cualquier parte: fuera del recuadro, el navegador abriría el archivo.
+addEventListener("dragover", (e) => { e.preventDefault(); $("soltar").classList.add("encima"); });
+addEventListener("dragleave", (e) => { if (!e.relatedTarget) $("soltar").classList.remove("encima"); });
+addEventListener("drop", (e) => {
+  e.preventDefault();
+  $("soltar").classList.remove("encima");
+  if (!e.dataTransfer.files.length) return;
+  $("soltar").scrollIntoView({ block: "center" });
+  comprobar(e.dataTransfer.files[0]);
+});
+</script>
+</body>
+</html>

@@ -2,7 +2,9 @@
 
 Un Windows 11 más limpio para jugar y para el día a día, en el que cada ajuste se puede deshacer.
 
-![Pantalla de inicio de KaelOS Manager](docs/manager.webp)
+![El escritorio de KaelOS, con la barra arriba, el dock abajo y KaelOS Manager abierto](docs/escritorio.webp)
+
+**[Guía de instalación paso a paso](https://bussy727.github.io/KaelOS/)**
 
 KaelOS no es una imagen de Windows: es un **Playbook** que se aplica con
 [AME Wizard](https://ameliorated.io/) sobre un Windows 11 recién instalado. Trae dos programas
@@ -13,13 +15,15 @@ propios, escritos en Rust:
 - **kael_shell:** barra superior, centro de control, calendario y dock, también con teclado (`Ctrl+Alt+K`) y con
   Narrador. No inyecta nada en Windows.
 
+![Pantalla de inicio de KaelOS Manager](docs/manager.webp)
+
 > [!WARNING]
 > **Léelo antes de instalar**
 > - **Instálalo en un Windows 11 recién instalado.** Es lo recomendado y el único caso en el que se prueba.
 >   En un Windows que ya usas también borra los accesos directos del escritorio, vacía los anclajes de Inicio
 >   y de la barra de tareas y quita aplicaciones que quizá utilices. Haz antes una copia de tus archivos.
 > - **Quita aplicaciones que no vuelven solas**, entre ellas Microsoft Edge, OneDrive y Cámara. La lista
->   completa está en el [README del Playbook](KaelOS-Playbook/README.md).
+>   completa está en la [guía](https://bussy727.github.io/KaelOS/#cambios).
 > - Los ejecutables **no están firmados**: SmartScreen puede avisar y Smart App Control, bloquearlos.
 > - Está diseñado para no interferir con Vanguard, FACEIT, Easy Anti-Cheat y BattlEye, pero **todavía no
 >   se ha probado con ellos**. No hay garantía de compatibilidad.
@@ -32,7 +36,8 @@ Admite Windows 11 23H2 o posterior (compilaciones 22631, 26100, 26200 y 26300), 
 1. Haz una [instalación limpia de Windows 11](https://www.microsoft.com/software-download/windows11) y
    termina de actualizarlo: AME Wizard no empieza con actualizaciones pendientes.
 2. Descarga `KaelOS-<versión>.apbx` y `SHA256SUMS` de [Releases](../../releases).
-3. Comprueba que el hash coincide con el de `SHA256SUMS`:
+3. Comprueba el archivo: suéltalo en la [guía](https://bussy727.github.io/KaelOS/#instalar) o mira que su hash
+   coincide con el de `SHA256SUMS`:
 
    ```powershell
    Get-FileHash .\KaelOS-1.2.0.apbx -Algorithm SHA256
@@ -89,6 +94,7 @@ define la variable `KAELOS_DEV=1` antes de abrirlo.
 | `crates/kael_shell/` | Barra, dock y `kaelfetch` |
 | `KaelOS-Playbook/` | Playbook de AME Wizard y `C:\KaelOS_Tools` |
 | `data/` | Catálogo de ajustes, perfil de instalación y marca |
+| `docs/` | Página web con la guía de instalación (GitHub Pages) |
 | `scripts/` | Comprobaciones y generadores de imágenes |
 
 ## Licencia

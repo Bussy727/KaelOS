@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100" width="512" height="512">
+  <title>KaelOS</title>
+  <defs>
+    <linearGradient id="k" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#A78BFA"/><stop offset="0.35" stop-color="#8B5CF6"/><stop offset="1" stop-color="#6D28D9"/></linearGradient>
+    <mask id="under"><rect width="100" height="100" fill="#fff"/><path d="M10 66.3 L60.8 14.1 L90 14.1 L10 84.6 Z" fill="none" stroke-linejoin="round" stroke-linecap="round" stroke="#000" stroke-width="8.8"/></mask>
+    <mask id="over"><rect width="100" height="100" fill="#fff"/><path d="M18 54.1 L50.7 54.1" fill="none" stroke-linejoin="round" stroke-linecap="round" stroke="#000" stroke-width="8.8"/></mask>
+  </defs>
+  <g fill="none" stroke-linejoin="round" stroke-linecap="round" stroke="url(#k)" stroke-width="4.8">
+    <path d="M26.3 50.1 L26.3 31 L10 14.1 L10 46.1 L10.3 48.2 L11.1 50.1 L12.3 51.8 L14 53 L15.9 53.8 L18 54.1 L50.7 54.1 L56.1 56.8 L83.2 85.9 L60.2 85.9 L36 61.1" mask="url(#under)"/>
+    <path d="M10 66.3 L60.8 14.1 L90 14.1 L10 84.6 Z" mask="url(#over)"/>
+    <path d="M10 46.1 L10.3 48.2 L11.1 50.1 L12.3 51.8 L14 53 L15.9 53.8 L18 54.1 L50.7 54.1 L56.1 56.8"/>
+  </g>
+</svg>
