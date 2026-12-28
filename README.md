@@ -6,6 +6,8 @@ Un Windows 11 más limpio para jugar y para el día a día, en el que cada ajust
 
 **[Guía de instalación paso a paso](https://bussy727.github.io/KaelOS/)**
 
+https://github.com/user-attachments/assets/1f12ea66-6abc-4fef-b2f6-9336ac8fef75
+
 KaelOS no es una imagen de Windows: es un **Playbook** que se aplica con
 [AME Wizard](https://ameliorated.io/) sobre un Windows 11 recién instalado. Trae dos programas
 propios, escritos en Rust:
